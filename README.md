@@ -77,6 +77,7 @@ The app is built on Electron 35 (Chromium 134), which supports 64-bit Windows 10
 
 - Google sometimes refuses sign-in inside embedded browsers. Every step keeps an **Mở bằng Chrome** (Open in Chrome) button for that case.
 - The websites the course uses change over time. When a button cannot be found, the coach falls back to a general marker instead of pointing at the wrong thing.
+- The automatic OpenOffice install has been verified up to the checksum: the real 143 MB installer downloads (resuming after a dropped connection) and its SHA-256 matches. The silent install step itself has not been run yet; try it once on a real machine before class.
 - There is no auto-update; download a new release when one appears.
 
 ## Development

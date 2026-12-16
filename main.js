@@ -22,6 +22,7 @@ const APPS = {
   openoffice: {
     urls: [
       'https://downloads.apache.org/openoffice/4.1.17/binaries/en-US/Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe',
+      'https://sourceforge.net/projects/openofficeorg.mirror/files/4.1.17/binaries/en-US/Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe/download',
       'https://archive.apache.org/dist/openoffice/4.1.17/binaries/en-US/Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe'
     ],
     sha256: 'dd56646e4cb7183c9144b9ee1c9ae1f4d24edbb5a92b04f5d9573ac00f80a992',
@@ -59,6 +60,7 @@ function downloadFile(url, dest, onProgress) {
         return resolve(attempt(from, tries));
       }
       const resuming = from > 0 && res.statusCode === 206;
+      if (res.statusCode === 416) { res.resume(); return resolve(attempt(0, tries)); }
       if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return reject(new Error('http ' + res.statusCode)); }
       const total = Number(res.headers['content-length'] || 0) + (resuming ? from : 0);
       const out = fs.createWriteStream(dest, { flags: resuming ? 'a' : 'w' });
@@ -69,15 +71,20 @@ function downloadFile(url, dest, onProgress) {
       const retry = (e) => {
         out.destroy();
         const onDisk = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
+        if (dryLog) fs.appendFileSync(dryLog, `retry ${e.code || ''} ${e.message} resume-from ${onDisk} tries-left ${tries}\n`);
         if (tries > 0) resolve(attempt(onDisk, tries - 1)); else reject(e);
       };
       res.on('error', retry);
       out.on('error', retry);
     });
-    req.setTimeout(30000, () => req.destroy(new Error('timeout')));
-    req.on('error', (e) => { if (tries > 0) resolve(attempt(from, tries - 1)); else reject(e); });
+    req.setTimeout(60000, () => req.destroy(new Error('timeout')));
+    req.on('error', (e) => {
+      if (dryLog) fs.appendFileSync(dryLog, `request-error ${e.code || ''} ${e.message} resume-from ${from} tries-left ${tries}\n`);
+      if (tries > 0) resolve(attempt(from, tries - 1)); else reject(e);
+    });
   });
-  return attempt(0, 4);
+  const start = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
+  return attempt(start, 6);
 }
 
 async function downloadFrom(urls, dest, onProgress) {
