@@ -1,0 +1,39 @@
+{
+  "name": "computer-coach",
+  "productName": "Tro Ly Hoc May Tinh",
+  "version": "2.3.0",
+  "description": "Guided overlay that teaches Vietnamese teachers and students Google accounts, OpenOffice, and AI chatbots step by step.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "author": "Escher Tow",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "lol.escher.computercoach",
+    "productName": "Tro Ly Hoc May Tinh",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "browser.html",
+      "browser.js",
+      "start.html",
+      "start.js",
+      "glossary.js",
+      "fonts/**",
+      "styles.css",
+      "app.js",
+      "content.js"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "TroLyHocMayTinh-${version}.exe"
+    }
+  }
+}

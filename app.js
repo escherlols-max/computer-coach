@@ -1,0 +1,940 @@
+/* Renderer: full-screen transparent overlay, docked coach panel, step-by-step lessons. */
+(function () {
+  const C = window.COACH_CONTENT;
+  const G = window.COACH_GLOSSARY || [];
+  const api = window.coach || {
+    minimize() {}, close() {}, hide() {}, setPanelRect() {}, nav() {}, setTarget() {}, setLang() {}, ready() {},
+    onCursor() {}, onShotBg() {}, onTargetRect() {}, onDownload() {}, onBrowserHidden() {},
+    onBrowserUrl() {}, onNetError() {}, onNetOk() {}, onCoachState() {},
+    openInCoach: async (u) => { window.open(u, '_blank'); return true; },
+    checkApp: async () => false,
+    installApp: async () => true,
+    onAppStatus() {},
+    openExternal: async (u) => { window.open(u, '_blank'); return true; },
+    loadProgress: async () => null, saveProgress: async () => true
+  };
+
+  const S = {
+    lang: 'vi', track: null, fs: 1,
+    done: {}, finished: [],
+    view: 'home', sid: null, step: 0,
+    opened: {}, checked: {},
+    collapsed: false, targetRect: null, gfilter: '', browserUrl: '',
+    app: { openoffice: { installed: null, state: '', percent: 0, reason: '', justInstalled: false } },
+    appDismissed: false
+  };
+
+  const UI = {
+    brand: { vi: 'Trợ lý học máy tính', en: 'Computer coach' },
+    chooseTrade: { vi: 'Chọn nghề của bạn', en: 'Choose your trade' },
+    chooseTradeLede: { vi: 'Ví dụ trong mỗi buổi học sẽ theo nghề bạn chọn.', en: 'The examples in every session follow the trade you pick.' },
+    ctxChoose: { vi: 'Chọn nghề', en: 'Choose a trade' },
+    ctxSession: { vi: 'Buổi {n} / {total}', en: 'Session {n} / {total}' },
+    min: { vi: 'phút', en: 'min' },
+    step: { vi: 'Bước', en: 'Step' },
+    stepsWord: { vi: 'bước', en: 'steps' },
+    next: { vi: 'Tiếp theo', en: 'Next' },
+    prev: { vi: 'Quay lại', en: 'Back' },
+    finish: { vi: 'Hoàn thành buổi học', en: 'Finish session' },
+    tip: { vi: 'Giải thích thêm', en: 'More explanation' },
+    example: { vi: 'Ví dụ', en: 'Example' },
+    promptLabel: { vi: 'Câu lệnh mẫu', en: 'Sample prompt' },
+    copy: { vi: 'Sao chép câu lệnh', en: 'Copy prompt' },
+    copied: { vi: 'Đã sao chép', en: 'Copied' },
+    openedLink: { vi: 'Đã mở trong trình duyệt của trợ lý', en: 'Opened in the coach browser' },
+    altLink: { vi: 'Không mở được? Mở bằng Chrome', en: "Won't open? Use Chrome" },
+    linkError: { vi: 'Không mở được trang. Hãy thử nút Mở bằng Chrome.', en: 'The page did not open. Try the Chrome button.' },
+    doneTitle: { vi: 'Buổi {n} xong', en: 'Session {n} done' },
+    learned: { vi: 'Bạn đã làm được', en: 'You can now' },
+    willDo: { vi: 'Bạn sẽ làm được', en: 'You will be able to' },
+    needs: { vi: 'Cần chuẩn bị', en: 'What you need' },
+    backHome: { vi: 'Về trang chủ', en: 'Back to home' },
+    nextSession: { vi: 'Học buổi {n}', en: 'Start session {n}' },
+    continueSession: { vi: 'Tiếp tục buổi {n}', en: 'Continue session {n}' },
+    startSession: { vi: 'Bắt đầu buổi {n}', en: 'Start session {n}' },
+    resumeFrom: { vi: 'Tiếp tục từ bước {n}', en: 'Continue from step {n}' },
+    viewSteps: { vi: 'Xem {n} bước', en: 'See all {n} steps' },
+    restartSession: { vi: 'Học lại buổi này từ đầu', en: 'Restart this session' },
+    stepsTitle: { vi: 'Các bước của buổi {n}', en: 'Steps in session {n}' },
+    here: { vi: 'Đang ở đây', en: 'You are here' },
+    stepsDone: { vi: 'đã xong {n}', en: '{n} done' },
+    reviewFirst: { vi: 'Xem lại buổi 1', en: 'Review session 1' },
+    startOver: { vi: 'Học lại từ buổi 1', en: 'Start over from session 1' },
+    changeTrade: { vi: 'Đổi nghề', en: 'Change trade' },
+    reset: { vi: 'Xóa tiến độ', en: 'Reset progress' },
+    resetConfirm: { vi: 'Xóa toàn bộ tiến độ học?', en: 'Erase all learning progress?' },
+    statDone: { vi: 'Buổi đã xong', en: 'Sessions done' },
+    statSteps: { vi: 'Bước đã làm', en: 'Steps done' },
+    statLength: { vi: 'Buổi này', en: 'This session' },
+    statusDone: { vi: 'Xong', en: 'Done' },
+    statusCurrent: { vi: 'Đang học', en: 'In progress' },
+    statusNew: { vi: 'Chưa học', en: 'Not started' },
+    stuck: { vi: 'Bị kẹt?', en: 'Stuck?' },
+    stuck1: { vi: 'Nhấn Quay lại rồi Tiếp theo để xem lại bước này.', en: 'Press Back, then Next, to see this step again.' },
+    stuck2: { vi: 'Trang web không giống hướng dẫn? Nhấn Mở bằng Chrome ở thanh trình duyệt.', en: 'The page looks different? Press Open in Chrome on the browser bar.' },
+    stuck3: { vi: 'Không thấy con trỏ? Tìm vòng tròn màu vàng trên màn hình.', en: 'Cannot find the cursor? Look for the yellow ring on the screen.' },
+    stuck4: { vi: 'Muốn tạm ẩn trợ lý? Nhấn Ctrl+Alt+H.', en: 'Want to hide the coach for a moment? Press Ctrl+Alt+H.' },
+    glossaryTitle: { vi: 'Từ điển máy tính', en: 'Computer words' },
+    glossaryLede: { vi: 'Những từ hay gặp, giải thích bằng lời thường.', en: 'Words you will meet, explained in plain language.' },
+    glossaryFilter: { vi: 'Tìm một từ', en: 'Find a word' },
+    glossaryPh: { vi: 'Ví dụ: tải xuống…', en: 'For example: download…' },
+    glossaryEmpty: { vi: 'Không có từ nào khớp. Hãy thử một từ khác.', en: 'No word matches. Try another word.' },
+    glossaryCount: { vi: '{n} từ', en: '{n} words' },
+    menuGlossary: { vi: 'Từ điển máy tính', en: 'Computer glossary' },
+    menuFont: { vi: 'Cỡ chữ', en: 'Text size' },
+    menuCollapse: { vi: 'Thu gọn bảng', en: 'Collapse panel' },
+    menuExpand: { vi: 'Mở lại bảng', en: 'Expand panel' },
+    menuHide: { vi: 'Ẩn trợ lý (Ctrl+Alt+H)', en: 'Hide coach (Ctrl+Alt+H)' },
+    menuQuit: { vi: 'Thoát trợ lý', en: 'Quit coach' },
+    menuOptions: { vi: 'Tùy chọn', en: 'Options' },
+    langGroup: { vi: 'Ngôn ngữ', en: 'Language' },
+    miniExpand: { vi: 'Mở lại bảng hướng dẫn', en: 'Expand the coach panel' },
+    downloaded: { vi: 'Đã tải xong', en: 'Downloaded' },
+    inDownloads: { vi: 'trong thư mục Downloads', en: 'in your Downloads folder' },
+    browserHidden: { vi: 'Đã thu nhỏ trình duyệt xuống thanh tác vụ', en: 'Browser minimized to the taskbar' },
+    reopenPage: { vi: 'Mở lại trang của bước này', en: 'Reopen this step’s page' },
+    offTrack: { vi: 'Bạn đang ở trang khác. Bước này cần trang {host}.', en: 'You are on a different site. This step needs {host}.' },
+    netError: { vi: 'Không tải được trang. Kiểm tra mạng rồi thử lại.', en: 'The page did not load. Check the connection, then try again.' },
+    offline: { vi: 'Mất mạng. Kiểm tra Wi-Fi rồi thử lại.', en: 'No connection. Check Wi-Fi, then try again.' },
+    retry: { vi: 'Thử lại', en: 'Try again' },
+    quitConfirm: { vi: 'Nhấn lần nữa để thoát', en: 'Press again to quit' },
+    collapse: { vi: 'Thu gọn bảng', en: 'Collapse panel' },
+    expand: { vi: 'Mở lại bảng', en: 'Expand panel' },
+    stuck5: { vi: 'Trang đang mở không đúng? Nhấn nút bên dưới.', en: 'Wrong page open? Use the button below.' },
+    appMissing: { vi: 'OpenOffice chưa có trên máy này. Trợ lý có thể tải và cài giúp bạn.', en: 'OpenOffice is not on this computer. The coach can download and install it for you.' },
+    appInstall: { vi: 'Cài đặt tự động', en: 'Install automatically' },
+    appManual: { vi: 'Tự cài theo hướng dẫn', en: 'Install it yourself with the steps' },
+    appDownloading: { vi: 'Đang tải OpenOffice', en: 'Downloading OpenOffice' },
+    appVerifying: { vi: 'Đang kiểm tra tệp tải về', en: 'Checking the downloaded file' },
+    appInstalling: { vi: 'Đang cài đặt. Nếu Windows hỏi cho phép, hãy nhấn Yes', en: 'Installing. If Windows asks for permission, press Yes' },
+    appDone: { vi: 'OpenOffice đã cài xong', en: 'OpenOffice is installed' },
+    appGoStep: { vi: 'Đi tới bước {n}', en: 'Go to step {n}' },
+    appFailChecksum: { vi: 'Tệp tải về không khớp mã kiểm tra, nên trợ lý không chạy nó. Hãy cài theo hướng dẫn.', en: 'The downloaded file failed its integrity check, so the coach will not run it. Install it with the steps.' },
+    appFailNetwork: { vi: 'Không tải được OpenOffice. Kiểm tra mạng rồi thử lại, hoặc cài theo hướng dẫn.', en: 'OpenOffice could not be downloaded. Check the connection and try again, or install it with the steps.' },
+    appFailInstall: { vi: 'Chưa cài được OpenOffice. Hãy mở tệp trong thư mục Downloads và cài theo hướng dẫn.', en: 'OpenOffice was not installed. Open the file in your Downloads folder and install it with the steps.' }
+  };
+
+  const TRADE_DESC = {
+    tailoring: { vi: 'Áo dài, vải, cúc áo', en: 'Áo dài, fabric, buttons' },
+    bakery: { vi: 'Bánh sinh nhật, bột mì, bơ', en: 'Birthday cakes, flour, butter' },
+    cooking: { vi: 'Cơm trưa, đặt tiệc, nguyên liệu', en: 'Lunch, catering, ingredients' },
+    hospitality: { vi: 'Phòng nghỉ, khăn, bữa sáng', en: 'Rooms, towels, breakfast' }
+  };
+
+  const I = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    arrowR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+    arrowL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M20 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0012 3z"/></svg>',
+    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 4"/><path d="M12 17h.01"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="16" r="2" fill="currentColor"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7M3 21l7-7"/></svg>',
+    collapse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7M3 21l7-7"/></svg>'
+  };
+
+  /* Where to look when the step has no element target (percent of the screen). */
+  const REGIONS = {
+    'top-right': [88, 9], 'top-left': [10, 9], 'top-center': [45, 12],
+    'bottom-left': [7, 92], 'bottom-center': [42, 88], 'center': [40, 45]
+  };
+  const FOCUS_MAP = {
+    's1:2': { at: 'center', vi: 'Cửa sổ trình duyệt mở ở giữa màn hình', en: 'The browser window opens mid-screen' },
+    's1:11': { at: 'center', vi: 'Hộp thư Gmail nằm trong cửa sổ trình duyệt', en: 'Your Gmail inbox is in the browser window' },
+    's2:6': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' },
+    's2:8': { at: 'top-center', vi: 'Thanh công cụ nằm phía trên cửa sổ Writer', en: 'The toolbar is at the top of Writer' },
+    's3:1': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' },
+    's4:1': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' }
+  };
+
+  /* Exact in-page targets per step (found by selector or visible text inside the coach browser). */
+  const chatBox = { selectors: ['textarea', '[contenteditable="true"]'], vi: 'Gõ vào ô này rồi nhấn Enter', en: 'Type here, then press Enter' };
+  const TARGET_MAP = {
+    's1:3': { texts: ['for my personal use'], vi: 'Nhấn vào đây', en: 'Click here' },
+    's1:4': { selectors: ['input[name="firstName"]', 'input[autocomplete="given-name"]'], vi: 'Nhập tên vào ô này', en: 'Type your name here' },
+    's1:5': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:6': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:7': { texts: ['create your own gmail address', 'next'], vi: 'Chọn một địa chỉ, rồi nhấn Next', en: 'Pick an address, then press Next' },
+    's1:8': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:9': { texts: ['next', 'skip'], vi: 'Nhấn Next hoặc Skip', en: 'Press Next or Skip' },
+    's1:10': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:11': { texts: ['i agree'], vi: 'Nhấn I agree', en: 'Press I agree' },
+    's2:1': { texts: ['download full installation'], vi: 'Nhấn nút tải này', en: 'Press this download button' },
+    's5:1': { texts: ['sign up', 'log in'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
+    's5:2': { texts: ['continue with google'], vi: 'Nhấn Continue with Google', en: 'Press Continue with Google' },
+    's5:3': { texts: ['continue', 'agree'], vi: 'Nhấn Continue', en: 'Press Continue' },
+    's5:4': chatBox,
+    's5:5': chatBox,
+    's5:7': chatBox,
+    's5:8': chatBox,
+    's6:1': { texts: ['sign up', 'log in'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
+    's6:2': { texts: ['continue with google'], vi: 'Nhấn Continue with Google', en: 'Press Continue with Google' },
+    's6:3': chatBox,
+    's6:4': chatBox
+  };
+
+  /* Steps that happen on the desktop, not in the browser. */
+  function isDesktopStep(sid, idx) {
+    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3) || (sid === 's5' && idx === 10) || (sid === 's6' && idx === 6);
+  }
+
+  const $ = (sel) => document.querySelector(sel);
+  const app = $('#app');
+  const panel = $('#panel');
+  const t = (obj) => obj[S.lang] || obj.vi;
+  const fill = (obj, vars) => t(obj).replace(/\{(\w+)\}/g, (_m, k) => vars[k]);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+  function persist() {
+    api.saveProgress({ lang: S.lang, track: S.track, fs: S.fs, done: S.done, finished: S.finished });
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+  }
+
+  function sessionById(id) { return C.sessions.find((s) => s.id === id); }
+  function sessionIndex(id) { return C.sessions.findIndex((s) => s.id === id); }
+  function stepKey(sid, i) { return sid + ':' + i; }
+  function doneCount(sid) { return (S.done[sid] || []).length; }
+  function totalStepsDone() { return C.sessions.reduce((n, s) => n + doneCount(s.id), 0); }
+  function markStep(sid, i) {
+    const arr = S.done[sid] || (S.done[sid] = []);
+    if (!arr.includes(i)) arr.push(i);
+    persist();
+  }
+  function firstUnfinished(s) { return s.steps.findIndex((_, i) => !(S.done[s.id] || []).includes(i)); }
+  function resumeIndex(s) { const f = firstUnfinished(s); return doneCount(s.id) > 0 && f >= 0 ? f : 0; }
+  function currentSession() {
+    const next = C.sessions.find((s) => !S.finished.includes(s.id));
+    return next || C.sessions[C.sessions.length - 1];
+  }
+  function trackName() { const tr = C.tracks.find((x) => x.id === S.track); return tr ? t(tr) : ''; }
+  function sessionCtx(sid) { return fill(UI.ctxSession, { n: sessionIndex(sid) + 1, total: C.sessions.length }); }
+
+  /* ---------- staying on track ---------- */
+  const RELATED_SITES = { 'chatgpt.com': ['google.com', 'openai.com'], 'deepseek.com': ['google.com'], 'openoffice.org': ['sourceforge.net'] };
+  function siteOf(url) {
+    try { return new URL(url).hostname.split('.').slice(-2).join('.'); } catch (_) { return ''; }
+  }
+  function expectedUrl(s, st) {
+    if (isDesktopStep(s.id, S.step)) return null;
+    if (st.link) return st.link.url;
+    const first = s.steps.find((x) => x.link);
+    return first ? first.link.url : null;
+  }
+  function isOffTrack() {
+    if (S.view !== 'session' || !S.browserUrl.startsWith('https://')) return false;
+    const s = sessionById(S.sid);
+    const exp = expectedUrl(s, s.steps[S.step]);
+    if (!exp) return false;
+    const want = siteOf(exp);
+    return ![want, ...(RELATED_SITES[want] || [])].includes(siteOf(S.browserUrl));
+  }
+  function updateOffTrack() {
+    const el = $('#offTrack');
+    if (!el) return;
+    const s = sessionById(S.sid);
+    const exp = S.view === 'session' ? expectedUrl(s, s.steps[S.step]) : null;
+    const off = isOffTrack();
+    el.hidden = !off;
+    if (off) $('#offTrackText').textContent = fill(UI.offTrack, { host: siteOf(exp) });
+  }
+  api.onBrowserUrl((url) => { S.browserUrl = url || ''; updateOffTrack(); });
+
+  /* ---------- connection notice ---------- */
+  let noticeKind = '';
+  function showNotice(kind) {
+    noticeKind = kind;
+    $('#noticeText').textContent = t(kind === 'offline' ? UI.offline : UI.netError);
+    $('#noticeBtn').textContent = t(UI.retry);
+    $('#notice').hidden = false;
+  }
+  function hideNotice() {
+    if (!noticeKind) return;
+    noticeKind = '';
+    $('#notice').hidden = true;
+  }
+  api.onNetError(() => showNotice(navigator.onLine ? 'net' : 'offline'));
+  api.onNetOk(() => { if (noticeKind === 'net') hideNotice(); });
+  addEventListener('offline', () => showNotice('offline'));
+  addEventListener('online', () => { if (noticeKind === 'offline') hideNotice(); });
+  $('#noticeBtn').addEventListener('click', () => {
+    if (noticeKind === 'offline') { if (navigator.onLine) hideNotice(); return; }
+    api.nav('reload');
+  });
+
+  /* ---------- apps the lessons need ---------- */
+  function needsOpenOffice(sid) { return sid === 's2' || sid === 's3' || sid === 's4'; }
+  function appBlock(sid) {
+    if (!needsOpenOffice(sid) || S.appDismissed) return '';
+    const a = S.app.openoffice;
+    if (a.installed === null) return '';
+    if (a.installed && !a.justInstalled) return '';
+    const meta = '<span class="mono-label">OPENOFFICE · 4.1.17 · 143 MB</span>';
+    if (a.installed) {
+      const go = sid === 's2' && S.view === 'session' && S.step < 6
+        ? `<button class="action-secondary" id="appGoBtn">${esc(fill(UI.appGoStep, { n: 7 }))} ${I.arrowR}</button>` : '';
+      return `<div class="app-status">${meta}<p>${esc(t(UI.appDone))}</p>${go}</div>`;
+    }
+    if (a.state === 'downloading') return `<div class="app-status">${meta}<p id="appProgress">${esc(t(UI.appDownloading))} · ${a.percent}%</p></div>`;
+    if (a.state === 'verifying') return `<div class="app-status">${meta}<p>${esc(t(UI.appVerifying))}</p></div>`;
+    if (a.state === 'installing') return `<div class="app-status">${meta}<p>${esc(t(UI.appInstalling))}</p></div>`;
+    const fail = a.state === 'failed'
+      ? `<p>${esc(t(a.reason === 'checksum' ? UI.appFailChecksum : a.reason === 'network' ? UI.appFailNetwork : UI.appFailInstall))}</p>` : '';
+    return `<div class="app-status">${meta}
+      <p>${esc(t(UI.appMissing))}</p>${fail}
+      <button class="action-secondary" id="appInstallBtn">${esc(t(UI.appInstall))}</button>
+      <button class="text-link" id="appManualBtn">${esc(t(UI.appManual))}</button>
+    </div>`;
+  }
+  function bindAppBlock() {
+    const ib = $('#appInstallBtn');
+    if (ib) ib.addEventListener('click', () => {
+      S.app.openoffice.state = 'downloading';
+      S.app.openoffice.percent = 0;
+      api.installApp('openoffice');
+      rerender();
+    });
+    const mb = $('#appManualBtn');
+    if (mb) mb.addEventListener('click', () => { S.appDismissed = true; rerender(); });
+    const gb = $('#appGoBtn');
+    if (gb) gb.addEventListener('click', () => {
+      for (let i = 0; i < 6; i++) markStep('s2', i);
+      S.app.openoffice.justInstalled = false;
+      openSession('s2', 6);
+    });
+  }
+  api.onAppStatus((s) => {
+    const a = S.app[s.id];
+    if (!a) return;
+    const same = a.state === s.state;
+    a.state = s.state;
+    a.percent = s.percent || 0;
+    a.reason = s.reason || '';
+    if (s.state === 'done') { a.installed = true; a.justInstalled = true; }
+    if (same && s.state === 'downloading') {
+      const p = $('#appProgress');
+      if (p) p.textContent = `${t(UI.appDownloading)} · ${a.percent}%`;
+      return;
+    }
+    rerender();
+  });
+
+  /* ---------- stage: cursor ring and marker ---------- */
+  const halo = $('#halo');
+  const beacon = $('#beacon');
+  const ring = beacon.querySelector('.beacon-ring');
+  const cursorTarget = { x: innerWidth * 0.4, y: innerHeight * 0.45 };
+  const cursorPos = { ...cursorTarget };
+  let cursorInside = false;
+  let cursorSeen = false;
+  let lastBeacon = '';
+
+  api.onCursor((p) => {
+    cursorTarget.x = p.x; cursorTarget.y = p.y;
+    cursorInside = p.inside; cursorSeen = true;
+  });
+
+  function overlayLoop() {
+    cursorPos.x += (cursorTarget.x - cursorPos.x) * 0.4;
+    cursorPos.y += (cursorTarget.y - cursorPos.y) * 0.4;
+    halo.style.transform = `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`;
+    halo.classList.toggle('on', cursorSeen && !cursorInside);
+    requestAnimationFrame(overlayLoop);
+  }
+  requestAnimationFrame(overlayLoop);
+
+  function showBeacon() {
+    const key = stepKey(S.sid, S.step);
+    const tgt = S.view === 'session' ? S.targetRect : null;
+    const hint = S.view === 'session' ? TARGET_MAP[key] : null;
+    let x, y, label;
+    if (tgt && hint) {
+      x = tgt.x + tgt.w / 2; y = tgt.y + tgt.h / 2; label = t(hint);
+    } else {
+      const f = S.view === 'session' ? FOCUS_MAP[key] : null;
+      if (!f) { beacon.hidden = true; lastBeacon = ''; return; }
+      const [px, py] = REGIONS[f.at];
+      x = innerWidth * px / 100; y = innerHeight * py / 100; label = t(f);
+    }
+    beacon.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    const lbl = $('#beaconLabel');
+    lbl.textContent = label;
+    if (x > innerWidth * 0.62) { lbl.style.left = 'auto'; lbl.style.right = '32px'; }
+    else { lbl.style.right = 'auto'; lbl.style.left = '32px'; }
+    beacon.hidden = false;
+    const sig = `${key}|${Math.round(x / 6)}|${Math.round(y / 6)}`;
+    if (sig !== lastBeacon) {
+      lastBeacon = sig;
+      ring.classList.remove('land');
+      void ring.offsetWidth;
+      ring.classList.add('land');
+    }
+  }
+  addEventListener('resize', showBeacon);
+  api.onTargetRect((r) => { S.targetRect = r; showBeacon(); });
+  if (api.onBrowserHidden) api.onBrowserHidden(() => toast(t(UI.browserHidden)));
+  api.onDownload((d) => {
+    if (d.state === 'completed') toast(`${t(UI.downloaded)}: ${d.name} (${t(UI.inDownloads)})`);
+  });
+
+  /* ---------- panel geometry, menu, collapse ---------- */
+  function reportRect() {
+    const r = panel.getBoundingClientRect();
+    api.setPanelRect({ x: r.left, y: r.top, w: r.width, h: r.height });
+  }
+  new ResizeObserver(reportRect).observe(panel);
+  addEventListener('resize', reportRect);
+
+  const menu = $('#menu');
+  const menuBtn = $('#menuBtn');
+  function setMenu(open) {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      const first = menu.querySelector('button');
+      if (first) first.focus();
+    }
+  }
+  menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) setMenu(false);
+  });
+
+  function setCollapsed(v) {
+    S.collapsed = v;
+    panel.classList.toggle('collapsed', v);
+    $('#miniRow').hidden = !v;
+    $('#collapseBtn').innerHTML = v ? I.expand : I.collapse;
+    $('#collapseBtn').setAttribute('aria-label', t(v ? UI.expand : UI.collapse));
+    updateMini();
+    reportRect();
+  }
+
+  function updateMini() {
+    const miniStep = $('#miniStep'), miniNext = $('#miniNext');
+    if (S.view === 'session') {
+      const s = sessionById(S.sid);
+      const st = s.steps[S.step];
+      miniStep.textContent = `${t(UI.step)} ${S.step + 1} / ${s.steps.length} · ${t(st.t)}`;
+      miniNext.hidden = false;
+      miniNext.innerHTML = `${esc(S.step === s.steps.length - 1 ? t(UI.finish) : t(UI.next))} ${I.arrowR}`;
+      miniNext.disabled = !!st.check && !S.checked[stepKey(S.sid, S.step)];
+    } else {
+      miniStep.textContent = t(UI.brand);
+      miniNext.hidden = true;
+    }
+  }
+
+  function setCtx(text) { $('#ctxLine').textContent = text; }
+  function afterRender() {
+    app.scrollTop = 0;
+    showBeacon();
+    updateMini();
+  }
+
+  /* ---------------- HOME ---------------- */
+  function renderHome() {
+    S.view = 'home';
+    api.setTarget(null);
+    if (!S.track) return renderTradeChooser();
+
+    const cur = currentSession();
+    const allDone = S.finished.length === C.sessions.length;
+    const stops = C.sessions.map((s) => {
+      const finished = S.finished.includes(s.id);
+      const isCurrent = s.id === cur.id && !allDone;
+      const dc = doneCount(s.id);
+      const total = s.steps.length;
+      const status = finished ? t(UI.statusDone) : dc > 0 ? `${dc}/${total} ${t(UI.stepsWord)}` : t(UI.statusNew);
+      const cls = finished ? 'done' : isCurrent ? 'current' : '';
+      return `<li><button class="stop ${cls}" data-session="${s.id}">
+        <span class="stop-dot"></span>
+        <span class="stop-name">${esc(t(s.title))}</span>
+        <span class="stop-meta">${s.minutes} ${t(UI.min)} · ${status}</span>
+      </button></li>`;
+    }).join('');
+
+    const n = sessionIndex(cur.id) + 1;
+    app.innerHTML = `
+      <div class="view">
+        <div class="hero-num"><span class="num">${n}</span><span class="num-unit">/ ${C.sessions.length}</span></div>
+        <p class="hero-sentence">${esc(t(cur.sub))}</p>
+        <ol class="path">${stops}</ol>
+        <div class="stats">
+          <div><span class="stat-label">${esc(t(UI.statDone))}</span><span class="stat-value">${S.finished.length}</span></div>
+          <div><span class="stat-label">${esc(t(UI.statSteps))}</span><span class="stat-value">${totalStepsDone()}</span></div>
+          <div><span class="stat-label">${esc(t(UI.statLength))}</span><span class="stat-value">${cur.minutes} ${t(UI.min)}</span></div>
+        </div>
+        <div class="home-actions">
+          <button class="btn-primary" id="goBtn">${allDone ? esc(t(UI.reviewFirst)) : esc(fill(UI.continueSession, { n }))} ${I.arrowR}</button>
+          <button class="text-link" id="restartBtn">${esc(t(UI.startOver))}</button>
+          <button class="text-link" id="tradeBtn">${esc(t(UI.changeTrade))}</button>
+          <button class="text-link" id="resetBtn">${esc(t(UI.reset))}</button>
+        </div>
+      </div>`;
+    setCtx(trackName());
+    afterRender();
+
+    app.querySelectorAll('[data-session]').forEach((b) => b.addEventListener('click', () => openOverview(b.dataset.session)));
+    $('#goBtn').addEventListener('click', () => openOverview(allDone ? C.sessions[0].id : cur.id));
+    $('#restartBtn').addEventListener('click', () => openSession(C.sessions[0].id, 0));
+    $('#tradeBtn').addEventListener('click', () => { S.track = null; persist(); renderHome(); });
+    $('#resetBtn').addEventListener('click', () => {
+      if (window.confirm(t(UI.resetConfirm))) {
+        S.done = {}; S.finished = []; S.checked = {}; S.opened = {};
+        persist();
+        renderHome();
+      }
+    });
+  }
+
+  function renderTradeChooser() {
+    const rows = C.tracks.map((tr) => `
+      <li><button class="trade" data-track="${tr.id}">
+        <span class="trade-name">${esc(t(tr))}</span>
+        <span class="trade-desc">${esc(t(TRADE_DESC[tr.id]))}</span>
+      </button></li>`).join('');
+    app.innerHTML = `
+      <div class="view">
+        <h1 class="hero-title">${esc(t(UI.chooseTrade))}</h1>
+        <p class="hero-lede">${esc(t(UI.chooseTradeLede))}</p>
+        <ul class="trade-list">${rows}</ul>
+      </div>`;
+    setCtx(t(UI.ctxChoose));
+    afterRender();
+    app.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('click', () => {
+      S.track = b.dataset.track;
+      persist();
+      renderHome();
+    }));
+  }
+
+  /* ---------------- SESSION OVERVIEW ---------------- */
+  function openOverview(sid) {
+    S.view = 'overview';
+    S.sid = sid;
+    api.setTarget(null);
+    const s = sessionById(sid);
+    const n = sessionIndex(sid) + 1;
+    const dc = doneCount(sid);
+    const total = s.steps.length;
+    const startAt = resumeIndex(s);
+    const startLabel = dc > 0 && firstUnfinished(s) >= 0 ? fill(UI.resumeFrom, { n: startAt + 1 }) : fill(UI.startSession, { n });
+    const meta = `${total} ${t(UI.stepsWord)} · ${s.minutes} ${t(UI.min)}` + (dc > 0 ? ` · ${fill(UI.stepsDone, { n: `${dc}/${total}` })}` : '');
+    const needs = s.needs ? t(s.needs) : [];
+    app.innerHTML = `
+      <div class="view">
+        <div class="hero-num"><span class="num">${n}</span><span class="num-unit">/ ${C.sessions.length}</span></div>
+        <h1 class="step-title">${esc(t(s.title))}</h1>
+        <p class="hero-sentence">${esc(t(s.sub))}</p>
+        <p class="meta-row">${esc(meta)}</p>
+        <h2 class="mono-label section-label">${esc(t(UI.willDo))}</h2>
+        <ul class="can-do">${t(s.outcomes).map((o) => `<li>${I.check}<span>${esc(o)}</span></li>`).join('')}</ul>
+        ${needs.length ? `<h2 class="mono-label section-label">${esc(t(UI.needs))}</h2>
+        <ul class="plain-list">${needs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${appBlock(sid)}
+        <div class="home-actions">
+          <button class="btn-primary" id="startBtn">${esc(startLabel)} ${I.arrowR}</button>
+          <button class="text-link" id="stepsBtn">${esc(fill(UI.viewSteps, { n: total }))}</button>
+          ${dc > 0 ? `<button class="text-link" id="restartSessionBtn">${esc(t(UI.restartSession))}</button>` : ''}
+          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.backHome))}</button>
+        </div>
+      </div>`;
+    setCtx(sessionCtx(sid));
+    afterRender();
+    $('#startBtn').addEventListener('click', () => openSession(sid, startAt));
+    $('#stepsBtn').addEventListener('click', renderSteps);
+    const rs = $('#restartSessionBtn');
+    if (rs) rs.addEventListener('click', () => openSession(sid, 0));
+    $('#homeLink').addEventListener('click', renderHome);
+    bindAppBlock();
+  }
+
+  /* ---------------- STEP LIST ---------------- */
+  function renderSteps() {
+    S.view = 'steps';
+    api.setTarget(null);
+    const s = sessionById(S.sid);
+    const n = sessionIndex(s.id) + 1;
+    const rows = s.steps.map((st, i) => {
+      const isDone = (S.done[s.id] || []).includes(i);
+      const meta = isDone ? t(UI.statusDone) : '';
+      return `<li><button class="stop ${isDone ? 'done' : ''}" data-step="${i}">
+        <span class="step-num">${i + 1}</span>
+        <span class="stop-name">${esc(t(st.t))}</span>
+        ${meta ? `<span class="stop-meta">${esc(meta)}</span>` : ''}
+      </button></li>`;
+    }).join('');
+    app.innerHTML = `
+      <div class="view">
+        <h1 class="step-title">${esc(fill(UI.stepsTitle, { n }))}</h1>
+        <p class="meta-row">${s.steps.length} ${esc(t(UI.stepsWord))} · ${esc(fill(UI.stepsDone, { n: `${doneCount(s.id)}/${s.steps.length}` }))}</p>
+        <ol class="path step-list">${rows}</ol>
+        <div class="home-actions">
+          <button class="text-link" id="backOverview">${I.arrowL} ${esc(t(UI.prev))}</button>
+        </div>
+      </div>`;
+    setCtx(sessionCtx(s.id));
+    afterRender();
+    app.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => openSession(s.id, Number(b.dataset.step))));
+    $('#backOverview').addEventListener('click', () => openOverview(s.id));
+  }
+
+  /* ---------------- GLOSSARY ---------------- */
+  function renderGlossary() {
+    S.view = 'glossary';
+    api.setTarget(null);
+    app.innerHTML = `
+      <div class="view">
+        <h1 class="hero-title">${esc(t(UI.glossaryTitle))}</h1>
+        <p class="hero-lede">${esc(t(UI.glossaryLede))}</p>
+        <div class="filter">
+          <label class="mono-label" for="gf">${esc(t(UI.glossaryFilter))}</label>
+          <input id="gf" type="text" placeholder="${esc(t(UI.glossaryPh))}" autocomplete="off" spellcheck="false" />
+        </div>
+        <p class="meta-row" id="gcount"></p>
+        <dl class="glossary" id="glist"></dl>
+        <p class="hero-lede" id="gempty" hidden>${esc(t(UI.glossaryEmpty))}</p>
+        <div class="home-actions">
+          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.backHome))}</button>
+        </div>
+      </div>`;
+    setCtx(t(UI.glossaryTitle));
+    afterRender();
+
+    const input = $('#gf');
+    const list = $('#glist');
+    const count = $('#gcount');
+    const empty = $('#gempty');
+    function draw() {
+      const q = fold(S.gfilter.trim());
+      const items = G.filter((g) => !q || fold(`${g.vi} ${g.en} ${g.dvi} ${g.den}`).includes(q));
+      list.innerHTML = items.map((g) => {
+        const main = S.lang === 'en' ? g.en : g.vi;
+        const other = S.lang === 'en' ? g.vi : g.en;
+        const def = S.lang === 'en' ? g.den : g.dvi;
+        return `<div class="term"><dt>${esc(main)} <span class="term-other">${esc(other)}</span></dt><dd>${esc(def)}</dd></div>`;
+      }).join('');
+      count.textContent = fill(UI.glossaryCount, { n: items.length });
+      empty.hidden = items.length > 0;
+    }
+    input.value = S.gfilter;
+    input.addEventListener('input', () => { S.gfilter = input.value; draw(); });
+    draw();
+    $('#homeLink').addEventListener('click', renderHome);
+  }
+
+  /* ---------------- SESSION ---------------- */
+  function openSession(sid, step) {
+    S.view = 'session';
+    S.sid = sid;
+    S.step = step;
+    renderStep();
+  }
+
+  function renderStep() {
+    const s = sessionById(S.sid);
+    const st = s.steps[S.step];
+    const total = s.steps.length;
+    const key = stepKey(S.sid, S.step);
+    const isLast = S.step === total - 1;
+    const checked = !!S.checked[key];
+    const nextDisabled = st.check && !checked;
+    const exp = expectedUrl(s, st);
+
+    const body = t(st.b).map((p) => `<p>${p}</p>`).join('');
+
+    let example = '';
+    if (st.ex && S.track && st.ex[S.track]) {
+      example = `<div class="example"><span class="mono-label">${esc(t(UI.example))} · ${esc(trackName())}</span><ul>${t(st.ex[S.track]).map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
+    }
+
+    let link = '';
+    if (st.link) {
+      const opened = !!S.opened[key];
+      link = `<div class="link-block">
+        <button class="action-secondary" id="linkBtn">${opened ? I.check : I.ext} <span>${esc(opened ? t(UI.openedLink) : t(st.link))}</span></button>
+        <button class="text-link" id="altLink">${esc(t(UI.altLink))}</button>
+        <button class="text-link" id="reopenLink" ${opened ? '' : 'hidden'}>${esc(t(UI.reopenPage))}</button>
+        <p class="link-error" id="linkError" role="alert" hidden>${esc(t(UI.linkError))}</p>
+      </div>`;
+    }
+
+    let tip = '';
+    if (st.tip) {
+      tip = `<details class="tip"><summary>${I.bulb} ${esc(t(UI.tip))}</summary><p>${esc(t(st.tip))}</p></details>`;
+    }
+
+    let prompt = '';
+    if (st.prompts && S.track && st.prompts[S.track]) {
+      prompt = `<div class="prompt">
+        <span class="mono-label">${esc(t(UI.promptLabel))}</span>
+        <p class="prompt-text">${esc(st.prompts[S.track])}</p>
+        <button class="action-secondary" id="copyBtn">${I.copy} <span>${esc(t(UI.copy))}</span></button>
+      </div>`;
+    }
+
+    let check = '';
+    if (st.check) {
+      check = `<label class="check"><input type="checkbox" id="checkBox" ${checked ? 'checked' : ''}><span>${esc(t(st.check))}</span></label>`;
+    }
+
+    app.innerHTML = `
+      <div class="view">
+        <div class="step-head">
+          <div class="hero-num"><span class="num">${S.step + 1}</span><span class="num-unit">/ ${total}</span></div>
+          <h1 class="step-title">${esc(t(st.t))}</h1>
+        </div>
+        <div class="step-body">${body}</div>
+        <div class="hint" id="offTrack" role="status" hidden>
+          <p id="offTrackText"></p>
+          <button class="action-secondary" id="reopenBtn">${I.ext} <span>${esc(t(UI.reopenPage))}</span></button>
+        </div>
+        ${appBlock(S.sid)}
+        ${example}${link}${prompt}${tip}${check}
+        <div class="nav-row">
+          <button class="text-link" id="prevBtn">${I.arrowL} ${esc(t(UI.prev))}</button>
+          <button class="btn-primary" id="nextBtn" ${nextDisabled ? 'disabled' : ''}>${esc(isLast ? t(UI.finish) : t(UI.next))} ${I.arrowR}</button>
+        </div>
+        <div class="sub-nav">
+          <button class="text-link" id="stepsLink">${esc(fill(UI.viewSteps, { n: total }))}</button>
+        </div>
+        <details class="tip">
+          <summary>${I.help} ${esc(t(UI.stuck))}</summary>
+          <ul class="plain-list">
+            <li>${esc(t(UI.stuck1))}</li>
+            <li>${esc(t(UI.stuck2))}</li>
+            <li>${esc(t(UI.stuck3))}</li>
+            <li>${esc(t(UI.stuck4))}</li>
+            <li>${esc(t(UI.stuck5))}</li>
+          </ul>
+          ${exp ? `<button class="action-secondary" id="stuckReopen">${I.ext} <span>${esc(t(UI.reopenPage))}</span></button>` : ''}
+          <button class="text-link" id="stuckGlossary">${esc(t(UI.menuGlossary))}</button>
+        </details>
+      </div>`;
+    setCtx(sessionCtx(S.sid));
+    const tgt = TARGET_MAP[key];
+    S.targetRect = null;
+    api.setTarget(tgt ? { ...tgt, key } : null);
+    if (isDesktopStep(S.sid, S.step)) api.nav('hide');
+    afterRender();
+
+    $('#prevBtn').addEventListener('click', () => {
+      if (S.step > 0) { S.step--; renderStep(); } else openOverview(S.sid);
+    });
+
+    const linkBtn = $('#linkBtn');
+    if (linkBtn) {
+      linkBtn.addEventListener('click', async () => {
+        const ok = await api.openInCoach(st.link.url);
+        if (!ok) { $('#linkError').hidden = false; return; }
+        S.opened[key] = true;
+        linkBtn.innerHTML = `${I.check} <span>${esc(t(UI.openedLink))}</span>`;
+      });
+      $('#altLink').addEventListener('click', () => api.openExternal(st.link.url));
+      $('#reopenLink').addEventListener('click', () => api.openInCoach(st.link.url));
+    }
+
+    const copyBtn = $('#copyBtn');
+    if (copyBtn) copyBtn.addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = st.prompts[S.track];
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) { /* noop */ }
+      document.body.removeChild(ta);
+      copyBtn.innerHTML = `${I.check} <span>${esc(t(UI.copied))}</span>`;
+      setTimeout(() => { copyBtn.innerHTML = `${I.copy} <span>${esc(t(UI.copy))}</span>`; }, 2000);
+    });
+
+    const checkBox = $('#checkBox');
+    if (checkBox) checkBox.addEventListener('change', () => {
+      S.checked[key] = checkBox.checked;
+      $('#nextBtn').disabled = !checkBox.checked;
+      updateMini();
+    });
+
+    $('#nextBtn').addEventListener('click', () => {
+      markStep(S.sid, S.step);
+      if (isLast) {
+        if (!S.finished.includes(S.sid)) S.finished.push(S.sid);
+        persist();
+        renderComplete();
+      } else {
+        S.step++;
+        renderStep();
+      }
+    });
+    $('#stepsLink').addEventListener('click', renderSteps);
+    $('#stuckGlossary').addEventListener('click', renderGlossary);
+    if (exp) $('#stuckReopen').addEventListener('click', () => api.openInCoach(exp));
+    $('#reopenBtn').addEventListener('click', () => { if (exp) api.openInCoach(exp); });
+    updateOffTrack();
+    bindAppBlock();
+  }
+
+  /* ---------------- COMPLETE ---------------- */
+  function renderComplete() {
+    S.view = 'complete';
+    api.setTarget(null);
+    const s = sessionById(S.sid);
+    const n = sessionIndex(s.id) + 1;
+    const next = C.sessions[n];
+    app.innerHTML = `
+      <div class="view complete">
+        <div class="done-mark">${I.check}</div>
+        <h1 class="step-title">${esc(fill(UI.doneTitle, { n }))}</h1>
+        <p class="hero-lede">${esc(t(UI.learned))}</p>
+        <ul class="can-do">${t(s.outcomes).map((o) => `<li>${I.check}<span>${esc(o)}</span></li>`).join('')}</ul>
+        <div class="home-actions">
+          ${next ? `<button class="btn-primary" id="nextSessionBtn">${esc(fill(UI.nextSession, { n: n + 1 }))}: ${esc(t(next.title))} ${I.arrowR}</button>` : ''}
+          <button class="text-link" id="homeBtn">${I.arrowL} ${esc(t(UI.backHome))}</button>
+        </div>
+      </div>`;
+    setCtx(sessionCtx(s.id));
+    afterRender();
+    $('#homeBtn').addEventListener('click', renderHome);
+    const nb = $('#nextSessionBtn');
+    if (nb) nb.addEventListener('click', () => openOverview(next.id));
+  }
+
+  /* ---------------- chrome ---------------- */
+  function applyLang() {
+    document.documentElement.lang = S.lang;
+    document.title = t(UI.brand);
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === S.lang ? 'true' : 'false'));
+    $('#langSeg').setAttribute('aria-label', t(UI.langGroup));
+    menuBtn.setAttribute('aria-label', t(UI.menuOptions));
+    $('#menuFontLabel').textContent = t(UI.menuFont);
+    $('#glossaryItem').textContent = t(UI.menuGlossary);
+    $('#collapseBtn').setAttribute('aria-label', t(S.collapsed ? UI.expand : UI.collapse));
+    $('#hideItem').textContent = t(UI.menuHide);
+    $('#quitItem').textContent = t(UI.menuQuit);
+    quitArmed = false;
+    if (noticeKind) showNotice(noticeKind);
+    $('#miniExpand').setAttribute('aria-label', t(UI.miniExpand));
+    api.setLang(S.lang);
+  }
+  function applyFont() { document.documentElement.style.setProperty('--fs', S.fs); }
+  function rerender() {
+    applyLang();
+    if (S.view === 'home') renderHome();
+    else if (S.view === 'overview') openOverview(S.sid);
+    else if (S.view === 'steps') renderSteps();
+    else if (S.view === 'session') renderStep();
+    else if (S.view === 'glossary') renderGlossary();
+    else renderComplete();
+  }
+
+  menuBtn.innerHTML = I.more;
+  $('#collapseBtn').innerHTML = I.collapse;
+  $('#collapseBtn').addEventListener('click', () => setCollapsed(!S.collapsed));
+  $('#miniExpand').innerHTML = I.expand;
+  $('#miniNext').addEventListener('click', () => {
+    const nb = $('#nextBtn');
+    if (nb && !nb.disabled) nb.click();
+  });
+  $('#miniExpand').addEventListener('click', () => setCollapsed(false));
+
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+    if (S.lang === b.dataset.lang) return;
+    S.lang = b.dataset.lang;
+    persist();
+    rerender();
+  }));
+  $('#fontDown').addEventListener('click', () => { S.fs = Math.max(0.9, +(S.fs - 0.1).toFixed(2)); applyFont(); persist(); });
+  $('#fontUp').addEventListener('click', () => { S.fs = Math.min(1.4, +(S.fs + 0.1).toFixed(2)); applyFont(); persist(); });
+  $('#glossaryItem').addEventListener('click', () => { setMenu(false); renderGlossary(); });
+  $('#hideItem').addEventListener('click', () => { setMenu(false); api.hide(); });
+  let quitArmed = false;
+  let quitTimer = null;
+  $('#quitItem').addEventListener('click', () => {
+    if (quitArmed) { clearTimeout(quitTimer); api.close(); return; }
+    quitArmed = true;
+    $('#quitItem').textContent = t(UI.quitConfirm);
+    quitTimer = setTimeout(() => { quitArmed = false; $('#quitItem').textContent = t(UI.menuQuit); }, 4000);
+  });
+
+  /* ---------------- boot ---------------- */
+  async function boot() {
+    const saved = await api.loadProgress();
+    if (saved) {
+      S.lang = saved.lang === 'en' ? 'en' : 'vi';
+      S.track = saved.track || null;
+      S.fs = saved.fs || 1;
+      S.done = saved.done || {};
+      S.finished = saved.finished || [];
+    }
+    applyLang();
+    applyFont();
+    api.ready(S.lang);
+    api.checkApp('openoffice').then((v) => {
+      S.app.openoffice.installed = !!v;
+      rerender();
+    });
+
+    if (location.search.includes('shot=1')) {
+      let gotBg = false;
+      api.onShotBg((payload) => {
+        gotBg = true;
+        if (typeof payload === 'string') {
+          document.body.style.backgroundImage = `url("${payload}")`;
+          document.body.classList.add('shot-desktop');
+          return;
+        }
+        const bd = document.createElement('div');
+        bd.id = 'shotBackdrop';
+        const layer = (src, r, h) => {
+          const box = document.createElement('div');
+          box.className = 'shot-layer';
+          box.style.left = r.x + 'px';
+          box.style.top = r.y + 'px';
+          box.style.width = r.w + 'px';
+          box.style.height = (h || r.h) + 'px';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          box.appendChild(img);
+          bd.appendChild(box);
+        };
+        if (payload.toolbar) layer(payload.toolbar, payload.rect, 56);
+        if (payload.page) layer(payload.page, payload.pageRect);
+        document.body.appendChild(bd);
+        document.body.classList.add('shot-clean');
+      });
+      setTimeout(() => { if (!gotBg) document.body.classList.add('shot-opaque'); }, 1500);
+      cursorSeen = true;
+      if (location.search.includes('collapse=1')) setCollapsed(true);
+    }
+
+    const hash = location.hash || '';
+    const m = hash.match(/^#\/session\/(s\d)(?:\/(\d+))?/);
+    const mo = hash.match(/^#\/overview\/(s\d)/);
+    const ms = hash.match(/^#\/steps\/(s\d)/);
+    const mc = hash.match(/^#\/complete\/(s\d)/);
+    if (hash === '#/glossary') renderGlossary();
+    else if (mo && sessionById(mo[1])) { if (!S.track) S.track = 'tailoring'; openOverview(mo[1]); }
+    else if (ms && sessionById(ms[1])) { if (!S.track) S.track = 'tailoring'; S.sid = ms[1]; renderSteps(); }
+    else if (mc && sessionById(mc[1])) { if (!S.track) S.track = 'tailoring'; S.sid = mc[1]; renderComplete(); }
+    else if (m && sessionById(m[1])) {
+      if (!S.track) S.track = 'tailoring';
+      openSession(m[1], Math.min(parseInt(m[2] || '0', 10), sessionById(m[1]).steps.length - 1));
+    } else {
+      renderHome();
+    }
+    reportRect();
+  }
+  boot();
+})();

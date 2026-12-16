@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta name="color-scheme" content="light" />
+  <title>Trình duyệt của trợ lý</title>
+  <style>
+    @font-face { font-family: "Lexend"; src: url("fonts/Lexend-VF.woff") format("woff"); font-weight: 400 700; font-display: swap; }
+    :root { --ground: #F6F2E8; --surface: #FCFBF6; --ink: #17223B; --ink-2: #465069; --line: rgba(23,34,59,0.12); --line-strong: rgba(23,34,59,0.30); --ease: cubic-bezier(0.22,1,0.36,1); }
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px;
+      background: var(--ground); color: var(--ink); border-bottom: 1px solid var(--line-strong);
+      font-family: "Lexend", "Segoe UI", Arial, sans-serif; overflow: hidden; }
+    button { font: inherit; }
+    .tb { height: 48px; min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: none; color: var(--ink); border: 1px solid transparent; border-radius: 12px;
+      font-size: 16px; font-weight: 500; cursor: pointer; transition: background 180ms var(--ease); }
+    .tb:hover { background: var(--surface); border-color: var(--line); }
+    .tb:active { transform: scale(0.97); transition: transform 160ms var(--ease); }
+    .tb:disabled { opacity: 0.4; cursor: default; }
+    .tb svg { width: 20px; height: 20px; }
+    .tb.outlined { border-color: var(--line-strong); }
+    form { flex: 1; display: flex; min-width: 0; }
+    input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    #status { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); padding: 12px 16px; background: var(--ink); color: var(--ground);
+      border-radius: 12px; font-size: 16px; z-index: 5; }
+    @media (prefers-reduced-motion: reduce) { .tb { transition: none; } .tb:active { transform: none; } }
+  </style>
+</head>
+<body>
+  <button class="tb" id="back" data-label="back" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button class="tb" id="fwd" data-label="fwd" aria-label="Đi tới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  <button class="tb" id="reload" data-label="reload" aria-label="Tải lại trang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+  <button class="tb" id="home" data-text="home">Trang chủ</button>
+  <form id="searchForm">
+    <input id="q" type="text" data-label="search" data-ph="searchPh" aria-label="Tìm kiếm hoặc địa chỉ web" placeholder="Tìm kiếm hoặc gõ địa chỉ web, ví dụ openoffice.org…" autocomplete="off" spellcheck="false" />
+  </form>
+  <button class="tb outlined" id="ext" data-text="ext">Mở bằng Chrome</button>
+  <button class="tb outlined" id="coachBtn" data-text="hideCoach">Ẩn trợ lý</button>
+  <button class="tb" id="hide" data-label="hide" aria-label="Thu nhỏ trình duyệt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <script src="browser.js"></script>
+</body>
+</html>

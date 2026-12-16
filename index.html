@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F6F2E8" />
+  <title>Trợ lý Học Máy tính</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="halo" aria-hidden="true"></div>
+  <div id="beacon" aria-hidden="true">
+    <span class="beacon-ring"></span>
+    <span class="beacon-label" id="beaconLabel"></span>
+  </div>
+
+  <aside id="panel">
+    <header class="ctx">
+      <span class="ctx-line" id="ctxLine"></span>
+      <div class="seg" role="group" id="langSeg">
+        <button class="seg-opt" data-lang="vi" aria-pressed="true">VI</button>
+        <button class="seg-opt" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="icon-btn" id="collapseBtn" aria-label="Thu gọn bảng"></button>
+      <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Tùy chọn"></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <div class="menu-row">
+          <span class="menu-label" id="menuFontLabel">Cỡ chữ</span>
+          <div class="seg" role="group" aria-labelledby="menuFontLabel">
+            <button class="seg-opt" id="fontDown" aria-label="Chữ nhỏ hơn">A−</button>
+            <button class="seg-opt" id="fontUp" aria-label="Chữ to hơn">A+</button>
+          </div>
+        </div>
+        <button class="menu-item" id="glossaryItem" role="menuitem"></button>
+        <button class="menu-item" id="hideItem" role="menuitem"></button>
+        <button class="menu-item danger" id="quitItem" role="menuitem"></button>
+      </div>
+    </header>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <span id="noticeText"></span>
+      <button class="btn-primary btn-small" id="noticeBtn"></button>
+    </div>
+
+    <main id="app"></main>
+
+    <div class="mini-row" id="miniRow" hidden>
+      <span class="mini-step" id="miniStep"></span>
+      <button class="btn-primary btn-small" id="miniNext"></button>
+      <button class="icon-btn" id="miniExpand" aria-label="Mở lại bảng hướng dẫn"></button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="content.js"></script>
+  <script src="glossary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

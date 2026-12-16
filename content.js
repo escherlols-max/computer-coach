@@ -1,0 +1,619 @@
+/* Curriculum content: 6 sessions x 4 trade tracks, Vietnamese + English. */
+window.COACH_CONTENT = {
+  tracks: [
+    { id: 'tailoring', vi: 'May mặc', en: 'Tailoring', color: '#B4552D' },
+    { id: 'bakery', vi: 'Làm bánh', en: 'Bakery', color: '#C2831B' },
+    { id: 'cooking', vi: 'Nấu ăn', en: 'Cooking', color: '#4E7A3A' },
+    { id: 'hospitality', vi: 'Khách sạn – Nhà hàng', en: 'Hospitality', color: '#3E6B8F' }
+  ],
+
+  sessions: [
+    /* ================= SESSION 1 : GOOGLE ACCOUNT ================= */
+    {
+      id: 's1', minutes: 45, icon: 'key',
+      title: { vi: 'Tạo tài khoản Google', en: 'Create a Google account' },
+      sub: { vi: 'Chìa khóa internet của bạn', en: 'Your key to the internet' },
+      needs: { vi: ['Sổ và bút để ghi email, mật khẩu', 'Điện thoại để nhận mã xác minh', 'Máy tính có kết nối mạng'], en: ['A notebook and pen for your email and password', 'A phone to receive the verification code', 'A computer with internet access'] },
+      outcomes: {
+        vi: ['Tạo được tài khoản Google của riêng mình', 'Có địa chỉ Gmail và mật khẩu ghi trong sổ', 'Mở được hộp thư Gmail', 'Biết quy tắc giữ mật khẩu an toàn'],
+        en: ['Created your own Google account', 'Wrote down your Gmail address and password', 'Opened your Gmail inbox', 'Learned the password safety rules']
+      },
+      steps: [
+        {
+          t: { vi: 'Tài khoản Google là gì?', en: 'What is a Google account?' },
+          b: {
+            vi: ['Tài khoản Google giống như <strong>chìa khóa vạn năng</strong> trên internet. Chỉ một tài khoản, bạn dùng được thư điện tử (Gmail), lưu tài liệu (Drive), và đăng nhập ChatGPT, DeepSeek ở buổi 5 và 6.', 'Bạn chỉ cần tạo <strong>một lần duy nhất</strong>. Chúng ta sẽ làm từng bước nhỏ, không vội.'],
+            en: ['A Google account is like a <strong>master key</strong> to the internet. One account gives you email (Gmail), file storage (Drive), and sign-in for ChatGPT and DeepSeek in sessions 5 and 6.', 'You only create it <strong>once</strong>. We will go one small step at a time.']
+          },
+          tip: { vi: 'Lỡ nhấn nhầm? Mỗi bước đều có nút Quay lại. Bạn không thể làm hỏng gì trong ứng dụng này.', en: 'Clicked the wrong thing? Every step has a Back button. You cannot break anything in this app.' }
+        },
+        {
+          t: { vi: 'Chuẩn bị sổ và bút', en: 'Get a notebook and pen' },
+          b: {
+            vi: ['Lấy một quyển sổ nhỏ và bút. Bạn sẽ ghi <strong>địa chỉ email</strong> và <strong>mật khẩu</strong> vào sổ để không quên.', 'Để điện thoại bên cạnh, Google có thể gửi tin nhắn xác minh.'],
+            en: ['Get a small notebook and pen. You will write down your <strong>email address</strong> and <strong>password</strong> so you never lose them.', 'Keep your phone nearby, Google may send a verification text message.']
+          },
+          tip: { vi: 'Cất quyển sổ ở nơi an toàn. Không cho người lạ mượn, không chụp ảnh trang mật khẩu.', en: 'Keep the notebook somewhere safe. Do not lend it to strangers or photograph the password page.' }
+        },
+        {
+          t: { vi: 'Mở trang đăng ký', en: 'Open the sign-up page' },
+          b: {
+            vi: ['Nhấn nút màu xanh bên dưới. Trình duyệt web (Chrome, Edge hoặc Cốc Cốc) sẽ mở ra.', 'Thấy chữ <strong>“Create an account”</strong> nghĩa là bạn đã đến đúng chỗ.'],
+            en: ['Press the green button below. Your web browser (Chrome, Edge or Coc Coc) will open.', 'If you see <strong>“Create an account”</strong>, you are in the right place.']
+          },
+          link: { url: 'https://accounts.google.com/signup', vi: 'Mở trang tạo tài khoản Google', en: 'Open the Google sign-up page' },
+          tip: { vi: 'Trang web mở ở cửa sổ khác, không phải trong ứng dụng này. Làm xong bên đó, quay lại đây nhấn Tiếp theo.', en: 'The website opens in a separate window, not inside this app. Finish the step there, then come back and press Next.' }
+        },
+        {
+          t: { vi: "Chọn ‘For my personal use’", en: "Choose ‘For my personal use’" },
+          b: {
+            vi: ['Trang đăng ký có thể hỏi bạn tạo tài khoản cho ai. Chọn <strong>“For my personal use”</strong> (Cho cá nhân tôi).', 'Không thấy câu hỏi này? Cứ tiếp tục, Google đôi khi bỏ qua bước này.'],
+            en: ['The page may ask who the account is for. Choose <strong>“For my personal use”</strong>.', 'Do not see this question? Just continue, Google sometimes skips it.']
+          }
+        },
+        {
+          t: { vi: 'Nhập họ và tên', en: 'Enter your name' },
+          b: {
+            vi: ['Ô <strong>First name</strong>: nhập TÊN của bạn. Ô <strong>Last name</strong>: nhập HỌ và tên đệm.', 'Ví dụ tên Nguyễn Văn An: First name = <strong>An</strong>, Last name = <strong>Nguyễn Văn</strong>.', 'Nhấn <strong>Next</strong> (Tiếp theo).'],
+            en: ['<strong>First name</strong>: your given name. <strong>Last name</strong>: your family name (and middle name).', 'Example, for Nguyễn Văn An: First name = <strong>An</strong>, Last name = <strong>Nguyễn Văn</strong>.', 'Press <strong>Next</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Ngày sinh và giới tính', en: 'Birthday and gender' },
+          b: {
+            vi: ['Chọn tháng (Month), ngày (Day), năm (Year) sinh của bạn.', 'Ô Gender: chọn <strong>Female</strong> (Nữ), <strong>Male</strong> (Nam), hoặc <strong>“Rather not say”</strong> (Không muốn nói).', 'Nhấn <strong>Next</strong>.'],
+            en: ['Choose your birth Month, Day and Year.', 'Gender: choose <strong>Female</strong>, <strong>Male</strong>, or <strong>“Rather not say”</strong>.', 'Press <strong>Next</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Chọn địa chỉ Gmail', en: 'Choose your Gmail address' },
+          b: {
+            vi: ['Google gợi ý vài địa chỉ. Chọn một gợi ý, hoặc chọn <strong>“Create your own Gmail address”</strong> để tự đặt.', 'Tên tốt: viết liền, không dấu, dễ nhớ. Ví dụ: <strong>an.nguyen.may</strong> hoặc <strong>tiembanhhoa</strong>.', 'Nếu tên đã có người dùng, thêm số: an.nguyen.may1975.', '<strong>Ghi địa chỉ email vào sổ ngay bây giờ.</strong>'],
+            en: ['Google suggests a few addresses. Pick one, or choose <strong>“Create your own Gmail address”</strong>.', 'A good name: no spaces, no accents, easy to remember. Example: <strong>an.nguyen.may</strong> or <strong>tiembanhhoa</strong>.', 'If the name is taken, add numbers: an.nguyen.may1975.', '<strong>Write the email address in your notebook now.</strong>']
+          },
+          tip: { vi: 'Địa chỉ email luôn kết thúc bằng @gmail.com. Đây là “địa chỉ nhà” của bạn trên internet.', en: 'An email address always ends with @gmail.com. It is your “home address” on the internet.' }
+        },
+        {
+          t: { vi: 'Tạo mật khẩu', en: 'Create a password' },
+          b: {
+            vi: ['Mật khẩu cần <strong>ít nhất 8 ký tự</strong>, nên có cả chữ và số. Cách đặt dễ nhớ: tên tiệm + một con số có ý nghĩa (đừng dùng “12345678”).', 'Nhập mật khẩu hai lần cho giống nhau. Nhấn <strong>Next</strong>.', '<strong>Ghi mật khẩu vào sổ</strong>, ngay cạnh email.'],
+            en: ['The password needs <strong>at least 8 characters</strong>, mixing letters and numbers. An easy recipe: your shop name + a meaningful number (never “12345678”).', 'Type it twice so both match. Press <strong>Next</strong>.', '<strong>Write the password in your notebook</strong>, next to the email.']
+          },
+          tip: { vi: 'Không chia sẻ mật khẩu với bất kỳ ai, kể cả người tự xưng là nhân viên Google. Google không bao giờ hỏi mật khẩu của bạn.', en: 'Never share your password with anyone, even someone claiming to work for Google. Google will never ask for your password.' }
+        },
+        {
+          t: { vi: 'Số điện thoại xác minh', en: 'Phone verification' },
+          b: {
+            vi: ['Google có thể hỏi số điện thoại để bảo vệ tài khoản. Chọn cờ Việt Nam <strong>+84</strong>, nhập số của bạn và <strong>bỏ số 0 đầu</strong> (0912… → 912…).', 'Nhấn <strong>Next</strong>. Nếu thấy nút <strong>Skip</strong> (Bỏ qua), bạn có thể bỏ qua bước này.'],
+            en: ['Google may ask for a phone number to protect the account. Choose the Vietnam flag <strong>+84</strong> and enter your number <strong>without the leading 0</strong> (0912… → 912…).', 'Press <strong>Next</strong>. If you see a <strong>Skip</strong> button, you may skip this step.']
+          }
+        },
+        {
+          t: { vi: 'Nhập mã từ tin nhắn', en: 'Enter the code from the text message' },
+          b: {
+            vi: ['Điện thoại nhận tin nhắn có <strong>mã 6 chữ số</strong>. Nhập mã vào trang web rồi nhấn <strong>Next</strong>.', 'Chưa thấy tin nhắn? Đợi 1 phút hoặc nhấn <strong>Resend</strong> (Gửi lại).'],
+            en: ['Your phone receives a text with a <strong>6-digit code</strong>. Type it into the page and press <strong>Next</strong>.', 'No message yet? Wait a minute or press <strong>Resend</strong>.']
+          },
+          tip: { vi: 'KHÔNG BAO GIỜ đọc mã này cho người khác qua điện thoại, đó là chiêu lừa đảo phổ biến. Mã chỉ dành cho trang web bạn đang mở.', en: 'NEVER read this code to someone over the phone, that is a common scam. The code is only for the page you have open.' }
+        },
+        {
+          t: { vi: 'Đồng ý điều khoản', en: 'Agree to the terms' },
+          b: {
+            vi: ['Trang <strong>“Privacy and Terms”</strong> hiện ra. Kéo xuống dưới cùng.', 'Nhấn <strong>“I agree”</strong> (Tôi đồng ý). Vậy là tài khoản đã tạo xong'],
+            en: ['The <strong>“Privacy and Terms”</strong> page appears. Scroll to the bottom.', 'Press <strong>“I agree”</strong>. Your account is now created']
+          }
+        },
+        {
+          t: { vi: 'Kiểm tra: mở Gmail', en: 'Check: open Gmail' },
+          b: {
+            vi: ['Nhấn nút bên dưới để mở hộp thư Gmail. Thấy màn hình hộp thư (Inbox), <strong>bạn đã thành công</strong>', 'Kiểm tra quyển sổ lần cuối: email + mật khẩu đã ghi chưa? Buổi 5 và 6 sẽ dùng tài khoản này để đăng nhập ChatGPT và DeepSeek.'],
+            en: ['Press the button below to open your Gmail inbox. If you see the Inbox, <strong>you did it</strong>', 'Final notebook check: are the email and password written down? Sessions 5 and 6 will use this account to sign in to ChatGPT and DeepSeek.']
+          },
+          link: { url: 'https://mail.google.com', vi: 'Mở hộp thư Gmail', en: 'Open my Gmail inbox' },
+          check: { vi: 'Tôi đã mở được Gmail và đã ghi email + mật khẩu vào sổ.', en: 'I opened Gmail and wrote my email + password in my notebook.' }
+        }
+      ]
+    },
+
+    /* ================= SESSION 2 : OPENOFFICE + WRITER ================= */
+    {
+      id: 's2', minutes: 45, icon: 'doc',
+      title: { vi: 'Cài OpenOffice + văn bản đầu tiên', en: 'Install OpenOffice + first document' },
+      sub: { vi: 'Writer, phần mềm soạn văn bản miễn phí', en: 'Writer, the free word processor' },
+      needs: { vi: ['Máy tính có kết nối mạng', 'Khoảng 15 phút để tải và cài OpenOffice'], en: ['A computer with internet access', 'About 15 minutes to download and install OpenOffice'] },
+      outcomes: {
+        vi: ['Cài xong bộ OpenOffice miễn phí', 'Tự gõ và định dạng một văn bản giới thiệu', 'Lưu file.docx mở được bằng Word', 'Biết thói quen Ctrl+S'],
+        en: ['Installed the free OpenOffice suite', 'Typed and formatted an introduction document', 'Saved a.docx file that Word can open', 'Built the Ctrl+S saving habit']
+      },
+      steps: [
+        {
+          t: { vi: 'OpenOffice là gì?', en: 'What is OpenOffice?' },
+          b: {
+            vi: ['OpenOffice là bộ phần mềm văn phòng <strong>miễn phí hoàn toàn</strong>, gồm 3 phần chính:', '<strong>Writer</strong> = soạn văn bản (giống Word). <strong>Calc</strong> = bảng tính (giống Excel). <strong>Impress</strong> = trình chiếu (giống PowerPoint).', 'Buổi này cài cả bộ và học Writer. Buổi 3 học Calc, buổi 4 học Impress.'],
+            en: ['OpenOffice is a <strong>completely free</strong> office suite with 3 main parts:', '<strong>Writer</strong> = documents (like Word). <strong>Calc</strong> = spreadsheets (like Excel). <strong>Impress</strong> = presentations (like PowerPoint).', 'Today we install the suite and learn Writer. Session 3 covers Calc, session 4 covers Impress.']
+          }
+        },
+        {
+          t: { vi: 'Mở trang tải OpenOffice', en: 'Open the OpenOffice download page' },
+          b: {
+            vi: ['Nhấn nút bên dưới để mở trang tải <strong>chính thức</strong>, an toàn và miễn phí.', 'Tìm nút màu xanh lá to: <strong>“Download full installation”</strong>.'],
+            en: ['Press the button below to open the <strong>official</strong> download page, safe and free.', 'Find the big green button: <strong>“Download full installation”</strong>.']
+          },
+          link: { url: 'https://www.openoffice.org/download/', vi: 'Mở trang tải OpenOffice', en: 'Open the OpenOffice download page' }
+        },
+        {
+          t: { vi: 'Tải bộ cài về máy', en: 'Download the installer' },
+          b: {
+            vi: ['Nhấn <strong>“Download full installation”</strong>. Việc tải tự bắt đầu sau vài giây.', 'Chờ tải xong, file khá lớn (khoảng 150–200 MB), có thể mất 2–10 phút tùy mạng.', 'File tải về nằm trong thư mục <strong>Downloads</strong> (Tải xuống).'],
+            en: ['Press <strong>“Download full installation”</strong>. The download starts by itself after a few seconds.', 'Wait for it to finish, the file is large (about 150–200 MB), so 2–10 minutes depending on your connection.', 'The file lands in your <strong>Downloads</strong> folder.']
+          },
+          tip: { vi: "Trình duyệt hỏi ‘Keep’ hay ‘Discard’? Chọn Keep (Giữ lại). Windows hiện cảnh báo SmartScreen? Chọn ‘More info’ → ‘Run anyway’, file từ openoffice.org chính thức là an toàn.", en: "Browser asks ‘Keep’ or ‘Discard’? Choose Keep. Windows SmartScreen warning? Choose ‘More info’ → ‘Run anyway’, the file from the official openoffice.org is safe." }
+        },
+        {
+          t: { vi: 'Mở file cài đặt', en: 'Open the installer file' },
+          b: {
+            vi: ['Mở thư mục <strong>Downloads</strong>, tìm file tên bắt đầu bằng <strong>Apache_OpenOffice…exe</strong>.', 'Nhấn đúp chuột trái vào file đó để chạy.'],
+            en: ['Open the <strong>Downloads</strong> folder and find the file starting with <strong>Apache_OpenOffice…exe</strong>.', 'Double-click it to run it.']
+          }
+        },
+        {
+          t: { vi: 'Cho phép cài đặt', en: 'Allow the installation' },
+          b: {
+            vi: ['Windows hỏi <strong>“Do you want to allow this app to make changes?”</strong>, nhấn <strong>Yes</strong>.', 'Màn hình chào mừng của OpenOffice hiện ra. Nhấn <strong>Next</strong>.'],
+            en: ['Windows asks <strong>“Do you want to allow this app to make changes?”</strong>, press <strong>Yes</strong>.', 'The OpenOffice welcome screen appears. Press <strong>Next</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Cài đặt: Next → Install', en: 'Install: Next → Install' },
+          b: {
+            vi: ['Các cửa sổ tiếp theo: cứ nhấn <strong>Next</strong>, giữ nguyên lựa chọn mặc định.', 'Đến cửa sổ <strong>“Ready to Install”</strong>, nhấn <strong>Install</strong>.', 'Chờ 2–5 phút cho thanh xanh chạy xong.'],
+            en: ['On the following screens just press <strong>Next</strong>, keeping the default choices.', 'At <strong>“Ready to Install”</strong>, press <strong>Install</strong>.', 'Wait 2–5 minutes for the green bar to finish.']
+          }
+        },
+        {
+          t: { vi: 'Hoàn tất cài đặt', en: 'Finish the installation' },
+          b: {
+            vi: ['Nhấn <strong>Finish</strong>. OpenOffice đã có trên máy bạn', 'Nhấn phím <strong>Windows</strong> (phím hình cửa sổ trên bàn phím), gõ <strong>writer</strong>, bạn sẽ thấy <strong>Apache OpenOffice Writer</strong> trong kết quả.'],
+            en: ['Press <strong>Finish</strong>. OpenOffice is now on your computer', 'Press the <strong>Windows</strong> key (the key with the window logo), type <strong>writer</strong>, you will see <strong>Apache OpenOffice Writer</strong> in the results.']
+          },
+          check: { vi: 'Tôi đã cài xong OpenOffice và tìm thấy Writer trong menu Start.', en: 'OpenOffice is installed and I found Writer in the Start menu.' }
+        },
+        {
+          t: { vi: 'Mở Writer, gõ dòng đầu tiên', en: 'Open Writer and type your first lines' },
+          b: {
+            vi: ['Nhấn vào <strong>Apache OpenOffice Writer</strong>. Một trang giấy trắng hiện ra, giống Word.', 'Nhấn chuột vào trang giấy và gõ theo gợi ý bên dưới. Nhấn <strong>Enter</strong> để xuống dòng.'],
+            en: ['Click <strong>Apache OpenOffice Writer</strong>. A blank page appears, just like Word.', 'Click on the page and type following the suggestion below. Press <strong>Enter</strong> for a new line.']
+          },
+          ex: {
+            tailoring: { vi: ['Tiêu đề: Tiệm May của Tôi', 'Tôi tên là … (tên của bạn).', 'Tiệm chuyên nhận may áo dài và quần áo công sở.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Tailor Shop', 'My name is … (your name).', 'We tailor áo dài and office clothing.', 'Address: …, Phone: …'] },
+            bakery: { vi: ['Tiêu đề: Tiệm Bánh của Tôi', 'Tôi tên là … (tên của bạn).', 'Tiệm chuyên bánh sinh nhật và bánh mì tươi mỗi ngày.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Bakery', 'My name is … (your name).', 'We make birthday cakes and fresh bread daily.', 'Address: …, Phone: …'] },
+            cooking: { vi: ['Tiêu đề: Quán Ăn của Tôi', 'Tôi tên là … (tên của bạn).', 'Quán chuyên cơm trưa và nhận đặt tiệc.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Eatery', 'My name is … (your name).', 'We serve lunch and cater parties.', 'Address: …, Phone: …'] },
+            hospitality: { vi: ['Tiêu đề: Nhà Nghỉ của Tôi', 'Tôi tên là … (tên của bạn).', 'Nhà nghỉ có phòng sạch, wifi miễn phí, lễ tân 24/7.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Guesthouse', 'My name is … (your name).', 'Clean rooms, free wifi, 24/7 front desk.', 'Address: …, Phone: …'] }
+          }
+        },
+        {
+          t: { vi: 'Làm tiêu đề nổi bật', en: 'Make the title stand out' },
+          b: {
+            vi: ['Bôi đen tiêu đề: giữ chuột trái kéo từ đầu đến cuối dòng tiêu đề.', 'Nhấn nút <strong>B</strong> (Bold, in đậm) trên thanh công cụ.', 'Ô cỡ chữ đang là 12, đổi thành <strong>18</strong> rồi nhấn Enter.'],
+            en: ['Select the title: hold the left mouse button and drag across the whole title line.', 'Press the <strong>B</strong> (Bold) button on the toolbar.', 'The font size box says 12, change it to <strong>18</strong> and press Enter.']
+          }
+        },
+        {
+          t: { vi: 'Lưu tài liệu', en: 'Save the document' },
+          b: {
+            vi: ['Nhấn giữ phím <strong>Ctrl</strong> rồi nhấn <strong>S</strong> (Ctrl+S). Cửa sổ lưu hiện ra.', 'Bên trái chọn <strong>Documents</strong>. Ô <strong>File name</strong>: gõ <strong>Gioi thieu cua toi</strong>.', 'Ô <strong>Save as type</strong>: chọn <strong>Word 2007–365 (.docx)</strong> để file mở được cả bằng Word.', 'Nhấn <strong>Save</strong>.'],
+            en: ['Hold <strong>Ctrl</strong> and press <strong>S</strong> (Ctrl+S). The save window appears.', 'On the left choose <strong>Documents</strong>. In <strong>File name</strong> type <strong>Gioi thieu cua toi</strong>.', 'In <strong>Save as type</strong> choose <strong>Word 2007–365 (.docx)</strong> so Word can open it too.', 'Press <strong>Save</strong>.']
+          },
+          tip: { vi: 'Thói quen vàng: cứ 5 phút gõ bài, nhấn Ctrl+S một lần. Mất điện cũng không mất bài.', en: 'Golden habit: press Ctrl+S every 5 minutes of typing. A power cut will not erase your work.' }
+        },
+        {
+          t: { vi: 'Đóng và mở lại file', en: 'Close and reopen the file' },
+          b: {
+            vi: ['Đóng Writer bằng nút <strong>X</strong> góc phải trên.', 'Mở thư mục <strong>Documents</strong>, nhấn đúp file <strong>Gioi thieu cua toi.docx</strong>, bài của bạn vẫn còn nguyên'],
+            en: ['Close Writer with the <strong>X</strong> button in the top-right corner.', 'Open the <strong>Documents</strong> folder and double-click <strong>Gioi thieu cua toi.docx</strong>, your work is all still there']
+          }
+        },
+        {
+          t: { vi: 'Điền thông tin thật của bạn', en: 'Fill in your real information' },
+          b: {
+            vi: ['Thay các phần “…” bằng thông tin thật: tên, địa chỉ, số điện thoại của bạn.', 'Thêm 1–2 câu về sản phẩm hoặc dịch vụ bạn tâm đắc nhất.', 'Nhấn <strong>Ctrl+S</strong> để lưu lại.'],
+            en: ['Replace the “…” parts with your real name, address and phone number.', 'Add 1–2 sentences about the product or service you are proudest of.', 'Press <strong>Ctrl+S</strong> to save.']
+          },
+          check: { vi: 'Tôi đã lưu file giới thiệu có thông tin thật của tôi và mở lại được file đó.', en: 'I saved my introduction with my real information and reopened the file.' }
+        }
+      ]
+    },
+
+    /* ================= SESSION 3 : CALC ================= */
+    {
+      id: 's3', minutes: 40, icon: 'table',
+      title: { vi: 'Bảng tính Calc', en: 'Calc spreadsheet' },
+      sub: { vi: 'Tính tiền tự động, thay cho Excel', en: 'Automatic money math, like Excel' },
+      needs: { vi: ['OpenOffice đã cài sẵn', 'Danh sách 4 mặt hàng thật của bạn'], en: ['OpenOffice installed', 'A list of 4 real items from your work'] },
+      outcomes: {
+        vi: ['Hiểu ô, cột, hàng trong bảng tính', 'Nhập bảng mua hàng thật của nghề mình', 'Dùng công thức nhân và hàm SUM', 'Thấy bảng tự cập nhật khi đổi số'],
+        en: ['Understood cells, columns and rows', 'Entered a real purchase table for your trade', 'Used multiplication formulas and SUM', 'Watched the sheet update itself']
+      },
+      steps: [
+        {
+          t: { vi: 'Calc là gì?', en: 'What is Calc?' },
+          b: {
+            vi: ['Calc là <strong>bảng tính</strong>: một lưới ô để nhập số và để máy <strong>tự tính tiền</strong> cho bạn.', 'Người may tính tiền vải, người làm bánh tính chi phí nguyên liệu, quán ăn tính tiền chợ, nhà nghỉ tính đồ dùng phòng, tất cả đều dùng bảng tính.'],
+            en: ['Calc is a <strong>spreadsheet</strong>: a grid of cells where you enter numbers and the computer <strong>does the money math</strong> for you.', 'Tailors cost fabric, bakers cost ingredients, eateries cost market shopping, guesthouses cost room supplies, all with a spreadsheet.']
+          }
+        },
+        {
+          t: { vi: 'Mở Calc', en: 'Open Calc' },
+          b: {
+            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>calc</strong>, chọn <strong>Apache OpenOffice Calc</strong>.', 'Một lưới ô hiện ra. Ô góc trên bên trái tên là <strong>A1</strong>, cột A, hàng 1. Mỗi ô có “địa chỉ” riêng như vậy.'],
+            en: ['Press the <strong>Windows</strong> key, type <strong>calc</strong>, choose <strong>Apache OpenOffice Calc</strong>.', 'A grid appears. The top-left cell is <strong>A1</strong>, column A, row 1. Every cell has an “address” like that.']
+          }
+        },
+        {
+          t: { vi: 'Gõ vào ô đầu tiên', en: 'Type into the first cell' },
+          b: {
+            vi: ['Nhấn chuột vào ô <strong>A1</strong>, gõ <strong>Mặt hàng</strong> rồi nhấn <strong>Enter</strong>.', 'Con trỏ tự nhảy xuống ô A2. Đó là cách nhập liệu cơ bản: gõ → Enter.'],
+            en: ['Click cell <strong>A1</strong>, type <strong>Mặt hàng</strong> (Item) and press <strong>Enter</strong>.', 'The cursor jumps down to A2. That is the basic rhythm: type → Enter.']
+          }
+        },
+        {
+          t: { vi: 'Làm hàng tiêu đề', en: 'Create the header row' },
+          b: {
+            vi: ['Ô <strong>B1</strong>: gõ <strong>Số lượng</strong> (Quantity), Enter.', 'Ô <strong>C1</strong>: gõ <strong>Đơn giá</strong> (Price), Enter.', 'Ô <strong>D1</strong>: gõ <strong>Thành tiền</strong> (Total), Enter. Hàng 1 giờ là tiêu đề của 4 cột.'],
+            en: ['Cell <strong>B1</strong>: type <strong>Số lượng</strong> (Quantity), Enter.', 'Cell <strong>C1</strong>: type <strong>Đơn giá</strong> (Price), Enter.', 'Cell <strong>D1</strong>: type <strong>Thành tiền</strong> (Total), Enter. Row 1 is now your header.']
+          }
+        },
+        {
+          t: { vi: 'Nhập 4 mặt hàng của bạn', en: 'Enter 4 items of your own' },
+          b: {
+            vi: ['Từ ô <strong>A2</strong> trở xuống: nhập tên 4 mặt hàng thật của bạn.', 'Cột <strong>B</strong>: số lượng. Cột <strong>C</strong>: giá mỗi món, chỉ gõ số, ví dụ <strong>80000</strong>, không gõ chữ “đ”.', 'Tham khảo ví dụ nghề của bạn bên dưới, nhưng hãy dùng hàng thật của bạn.'],
+            en: ['From cell <strong>A2</strong> down: enter 4 real items from your trade.', 'Column <strong>B</strong>: quantity. Column <strong>C</strong>: price each, numbers only, e.g. <strong>80000</strong>, no “đ” text.', 'Use the examples below as a guide, but enter your own real items.']
+          },
+          ex: {
+            tailoring: { vi: ['Vải cotton, 5, 80000', 'Chỉ may, 10, 5000', 'Khóa kéo, 20, 3000', 'Cúc áo, 50, 1000'], en: ['Cotton fabric, 5, 80000', 'Sewing thread, 10, 5000', 'Zippers, 20, 3000', 'Buttons, 50, 1000'] },
+            bakery: { vi: ['Bột mì, 10, 25000', 'Đường, 5, 20000', 'Bơ, 2, 120000', 'Trứng, 30, 3000'], en: ['Flour, 10, 25000', 'Sugar, 5, 20000', 'Butter, 2, 120000', 'Eggs, 30, 3000'] },
+            cooking: { vi: ['Gạo, 10, 18000', 'Thịt heo, 3, 90000', 'Rau cải, 5, 15000', 'Dầu ăn, 2, 45000'], en: ['Rice, 10, 18000', 'Pork, 3, 90000', 'Greens, 5, 15000', 'Cooking oil, 2, 45000'] },
+            hospitality: { vi: ['Khăn tắm, 20, 60000', 'Xà phòng, 50, 8000', 'Ga giường, 10, 150000', 'Nước suối, 48, 5000'], en: ['Towels, 20, 60000', 'Soap bars, 50, 8000', 'Bed sheets, 10, 150000', 'Water bottles, 48, 5000'] }
+          }
+        },
+        {
+          t: { vi: 'Công thức nhân đầu tiên', en: 'Your first multiplication formula' },
+          b: {
+            vi: ['Nhấn vào ô <strong>D2</strong>. Gõ chính xác: <strong>=B2*C2</strong> rồi nhấn Enter.', 'Dấu <strong>=</strong> báo cho Calc: “đây là phép tính”. Dấu <strong>*</strong> là phép nhân.', 'Ô D2 hiện số tiền = số lượng × đơn giá. Máy tính làm thay bạn'],
+            en: ['Click cell <strong>D2</strong>. Type exactly: <strong>=B2*C2</strong> then press Enter.', 'The <strong>=</strong> sign tells Calc “this is a calculation”. The <strong>*</strong> means multiply.', 'D2 now shows quantity × price. The computer did the math']
+          }
+        },
+        {
+          t: { vi: 'Nhân bản công thức xuống dưới', en: 'Copy the formula down' },
+          b: {
+            vi: ['Nhấn lại ô <strong>D2</strong>, nhấn <strong>Ctrl+C</strong> (copy).', 'Bôi đen các ô D3 đến D5: nhấn D3, giữ chuột kéo xuống D5.', 'Nhấn <strong>Ctrl+V</strong> (dán). Calc tự đổi công thức cho từng hàng, điều kỳ diệu của bảng tính'],
+            en: ['Click <strong>D2</strong> again and press <strong>Ctrl+C</strong> (copy).', 'Select D3 through D5: click D3 and drag down to D5.', 'Press <strong>Ctrl+V</strong> (paste). Calc adjusts the formula for each row, spreadsheet magic']
+          }
+        },
+        {
+          t: { vi: 'Tính tổng cộng', en: 'Add up the grand total' },
+          b: {
+            vi: ['Nhấn ô <strong>D6</strong>, gõ: <strong>=SUM(D2:D5)</strong> rồi Enter.', '<strong>SUM</strong> nghĩa là “cộng tất cả”. <strong>D2:D5</strong> nghĩa là “từ ô D2 đến ô D5”.', 'Bạn vừa tính tổng tiền mua hàng trong 1 giây.'],
+            en: ['Click cell <strong>D6</strong>, type: <strong>=SUM(D2:D5)</strong> and press Enter.', '<strong>SUM</strong> means “add everything”. <strong>D2:D5</strong> means “from D2 to D5”.', 'You just totalled your shopping in one second.']
+          }
+        },
+        {
+          t: { vi: 'Thử điều kỳ diệu', en: 'See the magic happen' },
+          b: {
+            vi: ['Đổi một số ở cột B (số lượng) thành số khác, nhấn Enter.', 'Nhìn cột D và ô tổng D6: <strong>tất cả tự đổi theo</strong>', 'Đây là lý do bảng tính mạnh hơn máy tính bỏ túi: sửa một chỗ, cả bảng tự cập nhật.'],
+            en: ['Change one quantity in column B and press Enter.', 'Watch column D and the total in D6: <strong>everything updates itself</strong>', 'This is why a spreadsheet beats a pocket calculator: change one number, the whole table follows.']
+          }
+        },
+        {
+          t: { vi: 'Lưu bảng tính', en: 'Save the spreadsheet' },
+          b: {
+            vi: ['Nhấn <strong>Ctrl+S</strong>. Chọn thư mục <strong>Documents</strong>.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Excel 2007–365 (.xlsx)</strong>.', 'Nhấn <strong>Save</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong>. Choose the <strong>Documents</strong> folder.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Excel 2007–365 (.xlsx)</strong>.', 'Press <strong>Save</strong>.']
+          },
+          check: { vi: 'Tôi đã nhập 4 mặt hàng thật, có cột thành tiền và tổng cộng tự tính.', en: 'I entered 4 real items with a working total column and grand total.' }
+        }
+      ]
+    },
+
+    /* ================= SESSION 4 : IMPRESS ================= */
+    {
+      id: 's4', minutes: 40, icon: 'slides',
+      title: { vi: 'Trình chiếu Impress', en: 'Impress presentation' },
+      sub: { vi: 'Giới thiệu tiệm của bạn, thay cho PowerPoint', en: 'Show off your shop, like PowerPoint' },
+      needs: { vi: ['OpenOffice đã cài sẵn', 'Tên tiệm, 3 sản phẩm và thông tin liên hệ của bạn'], en: ['OpenOffice installed', 'Your shop name, 3 products and contact details'] },
+      outcomes: {
+        vi: ['Tạo bài trình chiếu 3 slide', 'Đưa sản phẩm và liên hệ lên slide', 'Trình chiếu toàn màn hình bằng F5', 'Tự giới thiệu tiệm mình trong 1 phút'],
+        en: ['Built a 3-slide presentation', 'Put your products and contact info on slides', 'Presented full-screen with F5', 'Introduced your shop in one minute']
+      },
+      steps: [
+        {
+          t: { vi: 'Impress là gì?', en: 'What is Impress?' },
+          b: {
+            vi: ['Impress làm <strong>slide trình chiếu</strong>, những “tấm bảng” chiếu lên màn hình lớn để giới thiệu, giảng bài, bán hàng.', 'Hôm nay bạn làm 3 slide giới thiệu tiệm của mình: tên tiệm → sản phẩm → liên hệ.'],
+            en: ['Impress makes <strong>presentation slides</strong>, the “boards” shown on a big screen to introduce, teach or sell.', 'Today you will build 3 slides about your shop: name → products → contact.']
+          }
+        },
+        {
+          t: { vi: 'Mở Impress', en: 'Open Impress' },
+          b: {
+            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>impress</strong>, chọn <strong>Apache OpenOffice Impress</strong>.', 'Màn hình đầu tiên hỏi loại bài trình chiếu: chọn <strong>Empty presentation</strong> rồi nhấn <strong>Create</strong>.'],
+            en: ['Press the <strong>Windows</strong> key, type <strong>impress</strong>, choose <strong>Apache OpenOffice Impress</strong>.', 'The first screen asks for a presentation type: choose <strong>Empty presentation</strong> and press <strong>Create</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Slide 1: tên tiệm', en: 'Slide 1: your shop name' },
+          b: {
+            vi: ['Slide đầu có 2 khung chữ. Nhấn vào khung <strong>“Click to add title”</strong> và gõ tên tiệm của bạn.', 'Nhấn khung dưới <strong>“Click to add text”</strong>, gõ tên bạn và nghề.'],
+            en: ['The first slide has two text boxes. Click <strong>“Click to add title”</strong> and type your shop name.', 'Click the lower box <strong>“Click to add text”</strong> and type your name and trade.']
+          },
+          ex: {
+            tailoring: { vi: ['Tiêu đề: Tiệm May Hoa', 'Dòng dưới: Nguyễn Thị Hoa, Thợ may 15 năm kinh nghiệm'], en: ['Title: Hoa Tailor Shop', 'Subtitle: Nguyễn Thị Hoa, Tailor with 15 years of experience'] },
+            bakery: { vi: ['Tiêu đề: Tiệm Bánh Hương', 'Dòng dưới: Trần Văn Hương, Bánh tươi mỗi ngày'], en: ['Title: Huong Bakery', 'Subtitle: Trần Văn Hương, Fresh bread every day'] },
+            cooking: { vi: ['Tiêu đề: Quán Cơm Ngon', 'Dòng dưới: Lê Thị Ngon, Cơm trưa & đặt tiệc'], en: ['Title: Ngon Eatery', 'Subtitle: Lê Thị Ngon, Lunch & party catering'] },
+            hospitality: { vi: ['Tiêu đề: Nhà Nghỉ An Nhiên', 'Dòng dưới: Phạm Văn An, Phòng sạch, giá tốt'], en: ['Title: An Nhien Guesthouse', 'Subtitle: Phạm Văn An, Clean rooms, fair prices'] }
+          }
+        },
+        {
+          t: { vi: 'Thêm slide thứ hai', en: 'Add a second slide' },
+          b: {
+            vi: ['Nhấn giữ <strong>Ctrl</strong> rồi nhấn <strong>M</strong> (Ctrl+M), một slide mới hiện ra.', 'Khung tiêu đề: gõ <strong>Sản phẩm & Dịch vụ</strong>.'],
+            en: ['Hold <strong>Ctrl</strong> and press <strong>M</strong> (Ctrl+M), a new slide appears.', 'In the title box type <strong>Sản phẩm & Dịch vụ</strong> (Products & Services).']
+          }
+        },
+        {
+          t: { vi: 'Slide 2: ba điều bạn giỏi nhất', en: 'Slide 2: your three best things' },
+          b: {
+            vi: ['Nhấn khung chữ bên dưới, gõ 3 dòng, mỗi dòng một sản phẩm hoặc dịch vụ.', 'Mỗi lần nhấn <strong>Enter</strong> là một dòng mới có dấu chấm đầu dòng.'],
+            en: ['Click the lower text box and type 3 lines, one product or service per line.', 'Each <strong>Enter</strong> starts a new bullet point.']
+          },
+          ex: {
+            tailoring: { vi: ['May áo dài truyền thống', 'Sửa quần áo lấy ngay', 'Đo tại nhà miễn phí'], en: ['Traditional áo dài tailoring', 'Same-day alterations', 'Free home measurements'] },
+            bakery: { vi: ['Bánh sinh nhật theo yêu cầu', 'Bánh mì tươi mỗi sáng', 'Đặt bánh tiệc cưới'], en: ['Custom birthday cakes', 'Fresh bread every morning', 'Wedding cake orders'] },
+            cooking: { vi: ['Cơm trưa văn phòng', 'Nhận đặt tiệc 20–50 khách', 'Món chay ngày rằm'], en: ['Office lunch boxes', 'Party catering for 20–50 guests', 'Vegetarian menu on full-moon days'] },
+            hospitality: { vi: ['Phòng máy lạnh, wifi miễn phí', 'Bữa sáng 30.000đ', 'Lễ tân trực 24/7'], en: ['Air-conditioned rooms, free wifi', 'Breakfast for 30,000đ', '24/7 front desk'] }
+          }
+        },
+        {
+          t: { vi: 'Slide 3: liên hệ', en: 'Slide 3: contact' },
+          b: {
+            vi: ['Nhấn <strong>Ctrl+M</strong> lần nữa để thêm slide 3.', 'Tiêu đề: <strong>Liên hệ</strong>. Bên dưới gõ: địa chỉ, số điện thoại, giờ mở cửa của bạn.'],
+            en: ['Press <strong>Ctrl+M</strong> again for slide 3.', 'Title: <strong>Liên hệ</strong> (Contact). Below, type your address, phone number and opening hours.']
+          }
+        },
+        {
+          t: { vi: 'Trình chiếu thử', en: 'Rehearse the show' },
+          b: {
+            vi: ['Nhấn phím <strong>F5</strong>, màn hình chuyển sang chế độ trình chiếu toàn màn hình.', 'Nhấn chuột hoặc phím cách (Space) để chuyển slide.', 'Nhấn <strong>Esc</strong> để thoát về màn hình soạn.'],
+            en: ['Press <strong>F5</strong>, the screen switches to full-screen presentation mode.', 'Click the mouse or press Space to advance slides.', 'Press <strong>Esc</strong> to return to editing.']
+          }
+        },
+        {
+          t: { vi: 'Lưu bài trình chiếu', en: 'Save the presentation' },
+          b: {
+            vi: ['Nhấn <strong>Ctrl+S</strong> → chọn <strong>Documents</strong> → tên <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>PowerPoint 2007–365 (.pptx)</strong> → nhấn <strong>Save</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong> → choose <strong>Documents</strong> → name it <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>PowerPoint 2007–365 (.pptx)</strong> → press <strong>Save</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Thuyết trình trước lớp', en: 'Present to the class' },
+          b: {
+            vi: ['Đến lượt bạn: nhấn <strong>F5</strong> và giới thiệu tiệm của bạn trong 1 phút, như đang nói với khách hàng.', 'Mẹo: nhìn vào người nghe, đừng nhìn màn hình. Nói chậm và mỉm cười.'],
+            en: ['Your turn: press <strong>F5</strong> and introduce your shop in one minute, as if speaking to customers.', 'Tip: look at your audience, not the screen. Speak slowly and smile.']
+          },
+          check: { vi: 'Tôi đã trình chiếu 3 slide và lưu file.pptx.', en: 'I presented my 3 slides and saved the.pptx file.' }
+        }
+      ]
+    },
+
+    /* ================= SESSION 5 : CHATGPT ================= */
+    {
+      id: 's5', minutes: 45, icon: 'chat',
+      title: { vi: 'ChatGPT + công thức prompt', en: 'ChatGPT + the prompt formula' },
+      sub: { vi: 'Trợ lý AI đầu tiên của bạn', en: 'Your first AI assistant' },
+      needs: { vi: ['Tài khoản Google đã tạo ở buổi 1', 'Một việc thật bạn cần viết trong tuần này'], en: ['The Google account from session 1', 'One real task you need written this week'] },
+      outcomes: {
+        vi: ['Đăng nhập ChatGPT bằng tài khoản Google', 'Gửi được câu lệnh tiếng Việt đầu tiên', 'Nắm công thức prompt 4 phần', 'Biết sửa kết quả và quy tắc an toàn'],
+        en: ['Signed in to ChatGPT with your Google account', 'Sent your first Vietnamese prompt', 'Mastered the 4-part prompt formula', 'Learned to refine answers and stay safe']
+      },
+      steps: [
+        {
+          t: { vi: 'ChatGPT là gì?', en: 'What is ChatGPT?' },
+          b: {
+            vi: ['ChatGPT là <strong>trợ lý AI</strong>, chương trình máy tính biết trò chuyện, viết văn, trả lời câu hỏi <strong>bằng tiếng Việt</strong>.', 'Nó giúp bạn: viết thư cho khách, viết bài Facebook bán hàng, nghĩ thực đơn, dịch tiếng Anh…', 'Quan trọng: AI <strong>có thể sai</strong>. Luôn kiểm tra lại thông tin quan trọng như giá cả, ngày giờ, sức khỏe.'],
+            en: ['ChatGPT is an <strong>AI assistant</strong>, a program that chats, writes and answers questions <strong>in Vietnamese</strong>.', 'It can write customer letters, Facebook sales posts, menus, translations and more.', 'Important: AI <strong>can be wrong</strong>. Always double-check important facts like prices, dates and health advice.']
+          }
+        },
+        {
+          t: { vi: 'Mở ChatGPT', en: 'Open ChatGPT' },
+          b: {
+            vi: ['Nhấn nút bên dưới. Trang <strong>chatgpt.com</strong> mở ra.', 'Tìm nút <strong>“Sign up”</strong> (Đăng ký) ở góc trên bên phải và nhấn vào.'],
+            en: ['Press the button below. <strong>chatgpt.com</strong> opens.', 'Find the <strong>“Sign up”</strong> button in the top-right corner and press it.']
+          },
+          link: { url: 'https://chatgpt.com', vi: 'Mở trang ChatGPT', en: 'Open ChatGPT' }
+        },
+        {
+          t: { vi: 'Đăng nhập bằng Google, không cần mật khẩu mới', en: 'Sign in with Google, no new password' },
+          b: {
+            vi: ['Nhấn <strong>“Continue with Google”</strong>.', 'Chọn đúng tài khoản Gmail bạn đã tạo ở <strong>Buổi 1</strong>.', 'Google hỏi cho phép chia sẻ tên và email, nhấn <strong>Continue</strong> (Tiếp tục).'],
+            en: ['Press <strong>“Continue with Google”</strong>.', 'Choose the Gmail account you created in <strong>Session 1</strong>.', 'Google asks to share your name and email, press <strong>Continue</strong>.']
+          },
+          tip: { vi: 'Đây là sức mạnh của tài khoản Google: một tài khoản đăng nhập được nhiều trang web, không cần nhớ thêm mật khẩu mới.', en: 'This is the power of your Google account: one sign-in for many websites, no new password to remember.' }
+        },
+        {
+          t: { vi: 'Hoàn tất đăng ký', en: 'Finish signing up' },
+          b: {
+            vi: ['ChatGPT hỏi tên và ngày sinh, nhập vào rồi nhấn <strong>Agree</strong> hoặc <strong>Continue</strong>.', 'Nếu có màn hình giới thiệu (tour), nhấn Next hoặc Skip để vào màn hình chính.'],
+            en: ['ChatGPT asks for your name and birthday, fill them in and press <strong>Agree</strong> or <strong>Continue</strong>.', 'If a welcome tour appears, press Next or Skip to reach the main screen.']
+          }
+        },
+        {
+          t: { vi: 'Làm quen màn hình chat', en: 'Meet the chat screen' },
+          b: {
+            vi: ['Nhìn xuống <strong>dưới cùng</strong>: ô chữ <strong>“Message ChatGPT”</strong> (hoặc “Ask anything”) là nơi bạn gõ câu hỏi.', 'Gõ xong, nhấn nút <strong>mũi tên đi lên</strong> bên phải ô chữ (hoặc phím Enter) để gửi.', 'Câu trả lời hiện ra phía trên. Bạn gõ tiếp để trò chuyện như nhắn tin.'],
+            en: ['Look at the <strong>bottom</strong>: the <strong>“Message ChatGPT”</strong> (or “Ask anything”) box is where you type.', 'When done, press the <strong>up-arrow</strong> button on the right of the box (or Enter) to send.', 'The answer appears above. Keep typing to chat like texting.']
+          }
+        },
+        {
+          t: { vi: 'Câu chào đầu tiên', en: 'Your first hello' },
+          b: {
+            vi: ['Nhấn nút Copy bên dưới, dán (Ctrl+V) vào ô chat của ChatGPT và gửi. Gõ tiếng Việt có dấu bình thường, AI hiểu hết.', 'Đọc câu trả lời. Thấy không? AI hiểu tiếng Việt và biết nghề của bạn'],
+            en: ['Press Copy below, paste (Ctrl+V) into the ChatGPT box and send. Normal Vietnamese with accents works perfectly.', 'Read the answer. See? The AI understands Vietnamese and knows your trade']
+          },
+          prompts: {
+            tailoring: 'Xin chào Tôi là thợ may, có một tiệm may nhỏ ở Việt Nam. Hãy gợi ý 3 việc bạn có thể giúp tôi trong công việc tiệm may.',
+            bakery: 'Xin chào Tôi là thợ làm bánh, có một tiệm bánh nhỏ ở Việt Nam. Hãy gợi ý 3 việc bạn có thể giúp tôi trong công việc tiệm bánh.',
+            cooking: 'Xin chào Tôi là đầu bếp, có một quán ăn nhỏ ở Việt Nam. Hãy gợi ý 3 việc bạn có thể giúp tôi trong công việc quán ăn.',
+            hospitality: 'Xin chào Tôi là chủ nhà nghỉ nhỏ ở Việt Nam. Hãy gợi ý 3 việc bạn có thể giúp tôi trong công việc kinh doanh nhà nghỉ.'
+          }
+        },
+        {
+          t: { vi: 'Công thức 4 phần, bí quyết ra lệnh cho AI', en: 'The 4-part formula, the secret to commanding AI' },
+          b: {
+            vi: ['Câu lệnh cho AI gọi là <strong>“prompt”</strong>. Prompt tốt có 4 phần:', '<strong>1. Vai trò:</strong> “Bạn là người viết quảng cáo giỏi.”', '<strong>2. Việc cần làm:</strong> “Hãy viết bài đăng Facebook.”', '<strong>3. Thông tin:</strong> “Tiệm tôi bán bánh sinh nhật, giảm giá 20% tuần này.”', '<strong>4. Cách trình bày:</strong> “Viết ngắn dưới 100 chữ, giọng vui vẻ.”', 'Càng đủ 4 phần, câu trả lời càng đúng ý bạn.'],
+            en: ['A command to AI is called a <strong>“prompt”</strong>. A good prompt has 4 parts:', '<strong>1. Role:</strong> “You are a great advertising writer.”', '<strong>2. Task:</strong> “Write a Facebook post.”', '<strong>3. Details:</strong> “My shop sells birthday cakes, 20% off this week.”', '<strong>4. Format:</strong> “Under 100 words, cheerful tone.”', 'The more parts you include, the closer the answer matches what you want.']
+          }
+        },
+        {
+          t: { vi: 'Thực hành: prompt cho nghề của bạn', en: 'Practice: a prompt for your trade' },
+          b: {
+            vi: ['Nhấn <strong>Copy</strong> bên dưới, dán vào ô chat của ChatGPT và gửi.', 'Đọc kết quả, đây là prompt mẫu viết đúng công thức 4 phần cho nghề của bạn.'],
+            en: ['Press <strong>Copy</strong> below, paste into the ChatGPT box and send.', 'Read the result, this sample prompt follows the 4-part formula for your trade.']
+          },
+          prompts: {
+            tailoring: 'Bạn là người viết thông báo cho khách hàng rất khéo. Hãy viết thông báo gửi khách của tiệm may tôi: tuần này tiệm nhận may áo dài gấp trong 3 ngày, giá từ 600.000đ, có đo tại nhà miễn phí. Viết dưới 80 chữ, giọng thân thiện, mở đầu bằng “Kính gửi quý khách”.',
+            bakery: 'Bạn là người viết bài Facebook bán hàng hấp dẫn. Hãy viết bài đăng cho tiệm bánh của tôi: bánh sinh nhật kem tươi, mẫu mới hình hoa, giảm 20% trong tuần này, đặt trước 1 ngày. Viết dưới 100 chữ, giọng vui vẻ, kêu gọi mọi người nhắn tin đặt bánh.',
+            cooking: 'Bạn là đầu bếp chuyên đãi tiệc. Hãy gợi ý thực đơn 5 món cho tiệc 20 người, ngân sách 1.500.000đ, có món khai vị, món chính và tráng miệng. Trình bày dạng danh sách, mỗi món kèm ước tính chi phí.',
+            hospitality: 'Bạn là nhân viên khách sạn chuyên nghiệp. Hãy viết thư chào mừng khách đến nhà nghỉ của tôi: phòng có máy lạnh, wifi miễn phí, bữa sáng 30.000đ, lễ tân trực 24/7. Viết dưới 100 chữ, giọng lịch sự ấm áp, bằng tiếng Việt.'
+          }
+        },
+        {
+          t: { vi: 'Sửa kết quả, trò chuyện tiếp', en: 'Refine the answer, keep chatting' },
+          b: {
+            vi: ['Chưa ưng ý? Đừng viết lại từ đầu, hãy <strong>nhắn tiếp</strong> để AI sửa.', 'Thử gửi: <strong>“Viết ngắn hơn, còn 3 câu.”</strong>', 'Hoặc: <strong>“Đổi giọng trang trọng hơn.”</strong> hoặc <strong>“Thêm số điện thoại của tiệm vào cuối.”</strong>', 'AI nhớ cả cuộc trò chuyện, nên bạn cứ sửa dần như nhờ một người thật.'],
+            en: ['Not happy yet? Do not start over, <strong>keep chatting</strong> and ask for changes.', 'Try sending: <strong>“Make it shorter, just 3 sentences.”</strong>', 'Or: <strong>“Use a more formal tone.”</strong> or <strong>“Add the shop phone number at the end.”</strong>', 'The AI remembers the whole conversation, so refine it like you would with a real person.']
+          }
+        },
+        {
+          t: { vi: 'Quy tắc an toàn khi dùng AI', en: 'Safety rules for using AI' },
+          b: {
+            vi: ['<strong>KHÔNG</strong> gõ vào chat: mật khẩu, số CCCD, số tài khoản ngân hàng, địa chỉ nhà của khách.', 'AI không phải người thật, đừng kể chuyện riêng tư nhạy cảm.', 'Thông tin AI đưa ra (giá cả, luật, sức khỏe) phải kiểm tra lại trước khi dùng thật.'],
+            en: ['<strong>NEVER</strong> type into the chat: passwords, ID numbers, bank account numbers, customers\' home addresses.', 'The AI is not a real person, do not share sensitive private matters.', 'Verify AI claims (prices, laws, health) before using them for real.']
+          }
+        },
+        {
+          t: { vi: 'Mang kết quả về Writer', en: 'Bring the result back to Writer' },
+          b: {
+            vi: ['Bôi đen câu trả lời ưng ý trong ChatGPT, nhấn <strong>Ctrl+C</strong>.', 'Mở file Writer <strong>Gioi thieu cua toi</strong> từ buổi 2, đặt con trỏ cuối bài, nhấn <strong>Ctrl+V</strong>.', 'Sửa lại cho đúng thông tin của bạn rồi Ctrl+S. Bạn vừa dùng AI làm việc thật'],
+            en: ['Select the answer you like in ChatGPT and press <strong>Ctrl+C</strong>.', 'Open your Writer file <strong>Gioi thieu cua toi</strong> from session 2, put the cursor at the end and press <strong>Ctrl+V</strong>.', 'Fix the details to match your shop, then Ctrl+S. You just used AI for real work']
+          }
+        },
+        {
+          t: { vi: 'Tự viết prompt của bạn', en: 'Write your own prompt' },
+          b: {
+            vi: ['Đến lượt bạn: nghĩ một việc thật cần làm tuần này, viết thông báo, nghĩ món mới, trả lời khách…', 'Tự gõ prompt theo công thức: <strong>Vai trò + Việc + Thông tin + Cách trình bày</strong>.', 'Sửa ít nhất 1 lần bằng cách nhắn tiếp. Giữ cuộc trò chuyện này lại để dùng sau.'],
+            en: ['Your turn: think of one real task for this week, a notice, a new dish idea, a customer reply…', 'Write your own prompt with the formula: <strong>Role + Task + Details + Format</strong>.', 'Refine it at least once by chatting further. Keep this conversation for later.']
+          },
+          check: { vi: 'Tôi đã tự viết một prompt 4 phần và sửa kết quả ít nhất một lần.', en: 'I wrote my own 4-part prompt and refined the answer at least once.' }
+        }
+      ]
+    },
+
+    /* ================= SESSION 6 : DEEPSEEK ================= */
+    {
+      id: 's6', minutes: 40, icon: 'spark',
+      title: { vi: 'DeepSeek + thực hành tổng hợp', en: 'DeepSeek + final practice' },
+      sub: { vi: 'AI thứ hai và bài tập tốt nghiệp', en: 'A second AI and your graduation task' },
+      needs: { vi: ['Tài khoản Google đã tạo ở buổi 1', 'Một việc thật bạn muốn hoàn thành'], en: ['The Google account from session 1', 'One real task you want to finish'] },
+      outcomes: {
+        vi: ['Đăng nhập DeepSeek bằng Google', 'Dùng công thức 4 phần trên AI thứ hai', 'So sánh và chọn kết quả tốt hơn', 'Hoàn thành bài tập lớn với việc thật của mình'],
+        en: ['Signed in to DeepSeek with Google', 'Used the 4-part formula on a second AI', 'Compared answers and picked the better one', 'Completed the final task with your own real work']
+      },
+      steps: [
+        {
+          t: { vi: 'DeepSeek là gì?', en: 'What is DeepSeek?' },
+          b: {
+            vi: ['DeepSeek là một <strong>trợ lý AI khác</strong>, miễn phí và rất giỏi tiếng Việt.', 'Có nhiều AI như có nhiều thợ giỏi, mỗi người mạnh một kiểu. Biết 2 công cụ, bạn chọn được người phù hợp cho từng việc.'],
+            en: ['DeepSeek is <strong>another AI assistant</strong>, free and very good at Vietnamese.', 'Many AIs are like many skilled workers, each has strengths. Knowing two tools lets you pick the right one for each job.']
+          }
+        },
+        {
+          t: { vi: 'Mở DeepSeek', en: 'Open DeepSeek' },
+          b: {
+            vi: ['Nhấn nút bên dưới. Trang <strong>chat.deepseek.com</strong> mở ra.', 'Tìm nút <strong>“Sign up”</strong> (Đăng ký) và nhấn vào.'],
+            en: ['Press the button below. <strong>chat.deepseek.com</strong> opens.', 'Find the <strong>“Sign up”</strong> button and press it.']
+          },
+          link: { url: 'https://chat.deepseek.com', vi: 'Mở trang DeepSeek', en: 'Open DeepSeek' }
+        },
+        {
+          t: { vi: 'Đăng nhập bằng Google', en: 'Sign in with Google' },
+          b: {
+            vi: ['Nhấn <strong>“Continue with Google”</strong> và chọn tài khoản Buổi 1, giống hệt cách làm với ChatGPT.', 'Nếu trang hỏi xác minh, làm theo hướng dẫn trên màn hình.'],
+            en: ['Press <strong>“Continue with Google”</strong> and choose your Session 1 account, exactly like ChatGPT.', 'If the page asks for verification, follow the on-screen instructions.']
+          }
+        },
+        {
+          t: { vi: 'Giao diện quen thuộc', en: 'A familiar screen' },
+          b: {
+            vi: ['Ô chat nằm dưới cùng, giống ChatGPT. Gõ câu hỏi, nhấn mũi tên gửi.', 'Mẹo: nút <strong>DeepThink</strong> giúp AI suy nghĩ kỹ hơn cho câu hỏi khó (chờ lâu hơn một chút). Bài toán tính tiền nên bật.'],
+            en: ['The chat box is at the bottom, just like ChatGPT. Type and press the send arrow.', 'Tip: the <strong>DeepThink</strong> button makes the AI think harder on tough questions (a bit slower). Turn it on for money math.']
+          }
+        },
+        {
+          t: { vi: 'Thực hành prompt nghề nghiệp', en: 'Practice a trade prompt' },
+          b: {
+            vi: ['Nhấn <strong>Copy</strong>, dán vào ô chat DeepSeek và gửi. Prompt này vẫn theo công thức 4 phần, nhưng là một công việc khác cho nghề của bạn.', 'Đọc kỹ kết quả, lần này có cả bảng và phép tính'],
+            en: ['Press <strong>Copy</strong>, paste into the DeepSeek box and send. Same 4-part formula, but a different task for your trade.', 'Read carefully, this time there are tables and calculations']
+          },
+          prompts: {
+            tailoring: 'Bạn là thợ may giàu kinh nghiệm. Hãy lập bảng hướng dẫn lấy số đo may áo dài nữ: liệt kê 6 số đo cần lấy và cách đo từng số. Trình bày dạng bảng 2 cột, tiếng Việt, dễ hiểu cho người mới học.',
+            bakery: 'Bạn là chủ tiệm bánh giỏi tính toán. Bánh bông lan trứng muối của tôi dùng: 4 trứng (3.000đ/quả), 100g bột (2.500đ), 50g bơ (6.000đ), 30g chà bông (15.000đ), hộp 5.000đ. Hãy tính tổng chi phí một bánh và gợi ý giá bán để lãi khoảng 40%. Trình bày từng bước tính.',
+            cooking: 'Bạn là bếp trưởng suất ăn công nghiệp. Công thức phở của tôi cho 4 người cần 500g bò, 1kg bánh phở, 2 lít nước dùng. Hãy tính nguyên liệu cần cho 30 người, trình bày dạng bảng, kèm mẹo mua sỉ tiết kiệm.',
+            hospitality: 'Bạn là quản lý nhà nghỉ chuyên nghiệp. Khách phàn nàn phòng ồn và wifi yếu. Hãy viết tin nhắn trả lời khách: xin lỗi, đề nghị đổi phòng miễn phí, hứa kiểm tra wifi trong hôm nay. Viết dưới 80 chữ, giọng chân thành, tiếng Việt.'
+          }
+        },
+        {
+          t: { vi: 'So sánh hai trợ lý', en: 'Compare the two assistants' },
+          b: {
+            vi: ['Gửi <strong>cùng một câu hỏi</strong> cho cả ChatGPT và DeepSeek. Ví dụ: “Gợi ý 3 cách mời khách quay lại tiệm của tôi.”', 'So sánh: câu nào dễ hiểu hơn? Ý nào hay hơn? Bạn thích giọng văn nào?', 'Không AI nào luôn đúng nhất, <strong>bạn là người quyết định</strong> chọn ý nào.'],
+            en: ['Send <strong>the same question</strong> to both ChatGPT and DeepSeek. Example: “Suggest 3 ways to invite customers back to my shop.”', 'Compare: which is clearer? Which ideas are better? Which tone do you prefer?', 'No AI is always best, <strong>you are the one who decides</strong> which ideas to use.']
+          }
+        },
+        {
+          t: { vi: 'Bài tập lớn: việc thật của bạn', en: 'Final task: your real work' },
+          b: {
+            vi: ['Chọn 1 việc thật bạn cần làm: thông báo nghỉ lễ, bài đăng bán hàng, thực đơn tuần mới, thư trả lời khách…', 'Viết prompt 4 phần → gửi → sửa 1 lần → chọn kết quả tốt nhất (thử cả 2 AI nếu muốn).', 'Copy kết quả, dán vào Writer, sửa thông tin cho đúng, lưu lại. Đây là bài tốt nghiệp của bạn.'],
+            en: ['Pick one real task: a holiday notice, a sales post, next week\'s menu, a customer reply…', 'Write a 4-part prompt → send → refine once → pick the best result (try both AIs if you like).', 'Copy it into Writer, fix the details, save. This is your graduation piece.']
+          }
+        },
+        {
+          t: { vi: 'AI trong công việc mỗi ngày', en: 'AI in your everyday work' },
+          b: {
+            vi: ['Mỗi ngày, thử nhờ AI một việc nhỏ. Gợi ý cho nghề của bạn:'],
+            en: ['Each day, ask the AI for one small thing. Ideas for your trade:']
+          },
+          ex: {
+            tailoring: { vi: ['Viết tin nhắn nhắc khách đến thử áo', 'Nghĩ 5 mẫu áo dài cho mùa Tết', 'Dịch lời nhắn của khách nước ngoài'], en: ['Write a reminder for a fitting appointment', 'Brainstorm 5 áo dài designs for Tết', 'Translate a foreign customer\'s message'] },
+            bakery: { vi: ['Nghĩ tên cho món bánh mới', 'Viết bài đăng Facebook mỗi ngày', 'Tính chi phí cho đơn hàng 50 bánh'], en: ['Name a new cake', 'Write a daily Facebook post', 'Cost an order of 50 cakes'] },
+            cooking: { vi: ['Nghĩ thực đơn tuần không lặp món', 'Tính khẩu phần cho 40 suất ăn', 'Viết bảng giá tiệc cưới'], en: ['Plan a week menu with no repeats', 'Scale a recipe to 40 servings', 'Draft a wedding catering price list'] },
+            hospitality: { vi: ['Viết thư cảm ơn khách đã ở', 'Trả lời đánh giá của khách trên mạng', 'Dịch hướng dẫn cho khách nước ngoài'], en: ['Write a thank-you note to guests', 'Reply to online guest reviews', 'Translate instructions for foreign guests'] }
+          }
+        },
+        {
+          t: { vi: 'Bạn đã tốt nghiệp', en: 'You graduated' },
+          b: {
+            vi: ['Nhìn lại chặng đường: tài khoản Google ✓, soạn văn bản ✓, bảng tính ✓, trình chiếu ✓, và điều khiển 2 trợ lý AI ✓.', 'Từ hôm nay, máy tính không còn đáng sợ, nó là <strong>người phụ việc</strong> của bạn.', 'Hãy dạy lại một đồng nghiệp hoặc người thân. Dạy lại là cách học sâu nhất.'],
+            en: ['Look back: Google account ✓, documents ✓, spreadsheets ✓, presentations ✓, and commanding two AI assistants ✓.', 'From today the computer is no longer scary, it is your <strong>helper</strong>.', 'Teach a colleague or a family member. Teaching is the deepest way to learn.']
+          }
+        },
+        {
+          t: { vi: 'Cam kết của tôi', en: 'My commitment' },
+          b: {
+            vi: ['Đánh dấu vào ô bên dưới để hoàn thành khóa học.', 'Hẹn gặp bạn trong những công việc thật, với người phụ việc AI luôn sẵn sàng'],
+            en: ['Tick the box below to complete the course.', 'See you in your real work, with your AI helper always ready']
+          },
+          check: { vi: 'Tôi đã hoàn thành bài tập lớn và sẽ dùng AI ít nhất một lần mỗi tuần.', en: 'I finished the final task and will use AI at least once a week.' }
+        }
+      ]
+    }
+  ]
+};
