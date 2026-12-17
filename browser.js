@@ -6,7 +6,7 @@
     vi: {
       title: 'Trình duyệt của trợ lý',
       back: 'Quay lại', fwd: 'Đi tới', reload: 'Tải lại trang', hide: 'Thu nhỏ trình duyệt',
-      home: 'Trang chủ', ext: 'Mở bằng Chrome',
+      home: 'Trang chủ', ext: 'Mở bằng trình duyệt khác',
       hideCoach: 'Ẩn trợ lý', showCoach: 'Hiện trợ lý',
       search: 'Tìm kiếm hoặc địa chỉ web',
       searchPh: 'Tìm kiếm hoặc gõ địa chỉ web, ví dụ openoffice.org…',
@@ -15,7 +15,7 @@
     en: {
       title: 'The coach browser',
       back: 'Back', fwd: 'Forward', reload: 'Reload page', hide: 'Minimize the browser',
-      home: 'Home', ext: 'Open in Chrome',
+      home: 'Home', ext: 'Open in another browser',
       hideCoach: 'Hide coach', showCoach: 'Show coach',
       search: 'Search or web address',
       searchPh: 'Search or type a web address, for example openoffice.org…',

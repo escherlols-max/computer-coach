@@ -9,6 +9,9 @@
     openInCoach: async (u) => { window.open(u, '_blank'); return true; },
     checkApp: async () => false,
     installApp: async () => true,
+    showInstaller: async () => true,
+    sysInfo: async () => ({ win11: false }),
+    signOutWeb: async () => true,
     onAppStatus() {},
     openExternal: async (u) => { window.open(u, '_blank'); return true; },
     loadProgress: async () => null, saveProgress: async () => true
@@ -21,7 +24,11 @@
     opened: {}, checked: {},
     collapsed: false, targetRect: null, gfilter: '', browserUrl: '',
     app: { openoffice: { installed: null, state: '', percent: 0, reason: '', justInstalled: false } },
-    appDismissed: false
+    appDismissed: false,
+    /* Learners who share this computer. Each keeps their own trade, progress and account
+       notebook (Gmail address and password, kept so nobody is locked out by a forgotten password). */
+    learners: {}, current: null, lastActive: null,
+    win11: false, showPw: false
   };
 
   const UI = {
@@ -42,8 +49,8 @@
     copy: { vi: 'Sao chép câu lệnh', en: 'Copy prompt' },
     copied: { vi: 'Đã sao chép', en: 'Copied' },
     openedLink: { vi: 'Đã mở trong trình duyệt của trợ lý', en: 'Opened in the coach browser' },
-    altLink: { vi: 'Không mở được? Mở bằng Chrome', en: "Won't open? Use Chrome" },
-    linkError: { vi: 'Không mở được trang. Hãy thử nút Mở bằng Chrome.', en: 'The page did not open. Try the Chrome button.' },
+    altLink: { vi: 'Không mở được? Mở bằng trình duyệt khác', en: "Won't open? Use another browser" },
+    linkError: { vi: 'Không mở được trang. Hãy thử nút Mở bằng trình duyệt khác.', en: 'The page did not open. Try the Open in another browser button.' },
     doneTitle: { vi: 'Buổi {n} xong', en: 'Session {n} done' },
     learned: { vi: 'Bạn đã làm được', en: 'You can now' },
     willDo: { vi: 'Bạn sẽ làm được', en: 'You will be able to' },
@@ -71,7 +78,7 @@
     statusNew: { vi: 'Chưa học', en: 'Not started' },
     stuck: { vi: 'Bị kẹt?', en: 'Stuck?' },
     stuck1: { vi: 'Nhấn Quay lại rồi Tiếp theo để xem lại bước này.', en: 'Press Back, then Next, to see this step again.' },
-    stuck2: { vi: 'Trang web không giống hướng dẫn? Nhấn Mở bằng Chrome ở thanh trình duyệt.', en: 'The page looks different? Press Open in Chrome on the browser bar.' },
+    stuck2: { vi: 'Trang web không giống hướng dẫn? Nhấn Mở bằng trình duyệt khác ở thanh trình duyệt.', en: 'The page looks different? Press Open in another browser on the browser bar.' },
     stuck3: { vi: 'Không thấy con trỏ? Tìm vòng tròn màu vàng trên màn hình.', en: 'Cannot find the cursor? Look for the yellow ring on the screen.' },
     stuck4: { vi: 'Muốn tạm ẩn trợ lý? Nhấn Ctrl+Alt+H.', en: 'Want to hide the coach for a moment? Press Ctrl+Alt+H.' },
     glossaryTitle: { vi: 'Từ điển máy tính', en: 'Computer words' },
@@ -112,7 +119,30 @@
     appFailChecksum: { vi: 'Tệp tải về không khớp mã kiểm tra, nên trợ lý không chạy nó. Hãy cài theo hướng dẫn.', en: 'The downloaded file failed its integrity check, so the coach will not run it. Install it with the steps.' },
     appFailNetwork: { vi: 'Không tải được OpenOffice. Kiểm tra mạng rồi thử lại, hoặc cài theo hướng dẫn.', en: 'OpenOffice could not be downloaded. Check the connection and try again, or install it with the steps.' },
     appFailCancelled: { vi: 'Bạn đã nhấn “No” khi Windows hỏi quyền, nên OpenOffice chưa được cài. Nhấn Cài đặt tự động lần nữa và chọn “Yes”.', en: 'You pressed “No” when Windows asked for permission, so OpenOffice was not installed. Press Install automatically again and choose “Yes”.' },
-    appFailInstall: { vi: 'Chưa cài được OpenOffice. Hãy mở tệp trong thư mục Downloads và cài theo hướng dẫn.', en: 'OpenOffice was not installed. Open the file in your Downloads folder and install it with the steps.' }
+    appFailInstall: { vi: 'Chưa cài được OpenOffice. Nhấn nút bên dưới để mở thư mục có tệp cài đặt, nhấn đúp vào tệp rồi làm theo các bước.', en: 'OpenOffice was not installed. Press the button below to open the folder with the installer, double-click the file and follow the steps.' },
+    appShowFile: { vi: 'Mở thư mục có tệp cài đặt', en: 'Open the folder with the installer' },
+    whoTitle: { vi: 'Ai đang học?', en: 'Who is learning?' },
+    whoLede: { vi: 'Nhấn vào tên của bạn. Mỗi người có tiến độ và sổ tài khoản riêng.', en: 'Press your name. Everyone has their own progress and account notebook.' },
+    whoNew: { vi: 'Người học mới: gõ tên của bạn', en: 'New learner: type your name' },
+    whoNewPh: { vi: 'Ví dụ: Nguyễn Thị Hoa', en: 'For example: Nguyễn Thị Hoa' },
+    whoAdd: { vi: 'Bắt đầu', en: 'Start' },
+    whoRemove: { vi: 'Xóa', en: 'Remove' },
+    whoRemoveConfirm: { vi: 'Xóa {name} khỏi máy này? Tiến độ và sổ tài khoản của người này sẽ mất.', en: 'Remove {name} from this computer? Their progress and account notebook will be lost.' },
+    whoNoTrade: { vi: 'Chưa chọn nghề', en: 'No trade yet' },
+    switchLearner: { vi: 'Đổi người học', en: 'Switch learner' },
+    acctTitle: { vi: 'Sổ tài khoản', en: 'Account notebook' },
+    acctLede: { vi: 'Trợ lý giữ địa chỉ Gmail và mật khẩu của {name} trên máy này, để bạn không bị quên. Vẫn ghi vào sổ giấy nữa nhé.', en: 'The coach keeps {name}’s Gmail address and password on this computer so you never forget them. Write them in your paper notebook too.' },
+    acctEmail: { vi: 'Địa chỉ Gmail', en: 'Gmail address' },
+    acctEmailPh: { vi: 'Ví dụ: hoa.nguyen.may@gmail.com', en: 'For example: hoa.nguyen.may@gmail.com' },
+    acctPassword: { vi: 'Mật khẩu', en: 'Password' },
+    acctShow: { vi: 'Hiện', en: 'Show' },
+    acctHide: { vi: 'Ẩn', en: 'Hide' },
+    acctSaved: { vi: 'Đã lưu vào sổ tài khoản', en: 'Saved in your account notebook' },
+    acctSaveHere: { vi: 'Ghi vào sổ tài khoản của Trợ lý', en: 'Save it in the coach’s account notebook' },
+    acctYours: { vi: 'Gmail của bạn', en: 'Your Gmail' },
+    acctOpen: { vi: 'Xem mật khẩu trong sổ tài khoản', en: 'See the password in your account notebook' },
+    acctNote: { vi: 'Máy này dùng chung: người học khác cũng có thể mở sổ này. Không ghi mật khẩu ngân hàng ở đây.', en: 'This computer is shared: other learners can open this notebook too. Never keep bank passwords here.' },
+    collapseHint: { vi: 'Thu gọn bảng để thấy cả màn hình', en: 'Collapse the panel to see the whole screen' }
   };
 
   const TRADE_DESC = {
@@ -138,45 +168,53 @@
   /* Where to look when the step has no element target (percent of the screen). */
   const REGIONS = {
     'top-right': [88, 9], 'top-left': [10, 9], 'top-center': [45, 12],
-    'bottom-left': [7, 92], 'bottom-center': [42, 88], 'center': [40, 45]
+    'bottom-left': [7, 92], 'bottom-center': [42, 88], 'center': [40, 45],
+    // The Start button sits just below the bottom edge of this window, on the taskbar:
+    // left-of-centre on Windows 11 (first icon of the centred row), far left on Windows 10.
+    'start-11': [41, 96], 'start-10': [3, 96]
+  };
+  const START = {
+    win11: { vi: 'Nút Start (biểu tượng Windows) ở giữa thanh dưới cùng', en: 'The Start button (Windows logo) is in the middle of the bottom bar' },
+    win10: { vi: 'Nút Start (biểu tượng Windows) ở góc trái dưới cùng', en: 'The Start button (Windows logo) is at the bottom left' }
   };
   const FOCUS_MAP = {
     's1:2': { at: 'center', vi: 'Trang web mở trong trình duyệt của trợ lý, bên trái', en: 'The page opens in the coach browser, on the left' },
     's1:11': { at: 'center', vi: 'Hộp thư Gmail nằm trong cửa sổ trình duyệt', en: 'Your Gmail inbox is in the browser window' },
-    's2:6': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' },
+    's2:6': { at: 'start' },
     's2:8': { at: 'top-center', vi: 'Thanh công cụ nằm phía trên cửa sổ Writer', en: 'The toolbar is at the top of Writer' },
-    's3:1': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' },
-    's4:1': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' }
+    's3:1': { at: 'start' },
+    's4:1': { at: 'start' }
   };
 
   /* Exact in-page targets per step (found by selector or visible text inside the coach browser). */
-  const chatBox = { selectors: ['textarea', '[contenteditable="true"]'], vi: 'Gõ vào ô này rồi nhấn Enter', en: 'Type here, then press Enter' };
+  const chatBox = { selectors: ['#prompt-textarea', 'textarea', '[contenteditable="true"]'], vi: 'Gõ vào ô này rồi nhấn Enter', en: 'Type here, then press Enter' };
+  const googleLogin = { texts: ['log in with google', 'continue with google', 'sign in with google'], vi: 'Nhấn nút Google này', en: 'Press this Google button' };
   const TARGET_MAP = {
     's1:3': { texts: ['for my personal use'], vi: 'Nhấn vào đây', en: 'Click here' },
     's1:4': { selectors: ['input[name="firstName"]', 'input[autocomplete="given-name"]'], vi: 'Nhập tên vào ô này', en: 'Type your name here' },
     's1:5': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
     's1:6': { texts: ['create your own gmail address', 'next'], vi: 'Chọn một địa chỉ, rồi nhấn Next', en: 'Pick an address, then press Next' },
     's1:7': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:8': { texts: ['next', 'skip'], vi: 'Nhấn Next hoặc Skip', en: 'Press Next or Skip' },
-    's1:9': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:10': { texts: ['i agree'], vi: 'Nhấn I agree', en: 'Press I agree' },
+    's1:8': { texts: ['next'], vi: 'Nhập số điện thoại, rồi nhấn Next', en: 'Type your phone number, then press Next' },
+    's1:9': { texts: ['next', 'send sms'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:10': { texts: ['i agree', 'skip'], vi: 'Nhấn Skip hoặc I agree', en: 'Press Skip or I agree' },
     's2:1': { texts: ['download full installation'], vi: 'Nhấn nút tải này', en: 'Press this download button' },
-    's5:1': { texts: ['sign up', 'log in'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
+    's5:1': { texts: ['sign up for free', 'sign up'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
     's5:2': { texts: ['continue with google'], vi: 'Nhấn Continue with Google', en: 'Press Continue with Google' },
     's5:3': { texts: ['continue', 'agree'], vi: 'Nhấn Continue', en: 'Press Continue' },
     's5:4': chatBox,
     's5:5': chatBox,
     's5:7': chatBox,
     's5:8': chatBox,
-    's6:1': { texts: ['sign up', 'log in'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
-    's6:2': { texts: ['continue with google'], vi: 'Nhấn Continue with Google', en: 'Press Continue with Google' },
+    's6:1': googleLogin,
+    's6:2': googleLogin,
     's6:3': chatBox,
     's6:4': chatBox
   };
 
   /* Steps that happen on the desktop, not in the browser. */
   function isDesktopStep(sid, idx) {
-    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3) || (sid === 's5' && idx === 10);
+    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3);
   }
 
   const $ = (sel) => document.querySelector(sel);
@@ -187,8 +225,23 @@
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
+  /* ---------- learners on this computer ---------- */
+  function me() { return S.learners[S.current] || null; }
+  function newLearner(name) {
+    return { name, track: null, done: {}, finished: [], email: '', password: '' };
+  }
+  function loadLearner(id) {
+    const l = S.learners[id];
+    S.current = id;
+    S.track = l.track || null;
+    S.done = l.done || {};
+    S.finished = l.finished || [];
+    S.checked = {}; S.opened = {}; S.showPw = false;
+  }
   function persist() {
-    api.saveProgress({ lang: S.lang, track: S.track, fs: S.fs, done: S.done, finished: S.finished });
+    const l = me();
+    if (l) { l.track = S.track; l.done = S.done; l.finished = S.finished; }
+    api.saveProgress({ v: 2, lang: S.lang, fs: S.fs, current: S.current, lastActive: S.lastActive, learners: S.learners });
   }
 
   let toastTimer = null;
@@ -216,11 +269,11 @@
     const next = C.sessions.find((s) => !S.finished.includes(s.id));
     return next || C.sessions[C.sessions.length - 1];
   }
-  function trackName() { const tr = C.tracks.find((x) => x.id === S.track); return tr ? t(tr) : ''; }
+  function trackName(id) { const tr = C.tracks.find((x) => x.id === (id === undefined ? S.track : id)); return tr ? t(tr) : ''; }
   function sessionCtx(sid) { return fill(UI.ctxSession, { n: sessionIndex(sid) + 1, total: C.sessions.length }); }
 
   /* ---------- staying on track ---------- */
-  const RELATED_SITES = { 'chatgpt.com': ['google.com', 'openai.com'], 'deepseek.com': ['google.com'], 'openoffice.org': ['sourceforge.net'] };
+  const RELATED_SITES = { 'chatgpt.com': ['google.com', 'openai.com'], 'deepseek.com': ['google.com', 'chatgpt.com', 'openai.com'], 'openoffice.org': ['sourceforge.net'] };
   function siteOf(url) {
     try { return new URL(url).hostname.split('.').slice(-2).join('.'); } catch (_) { return ''; }
   }
@@ -289,8 +342,10 @@
     if (a.state === 'installing') return `<div class="app-status">${meta}<p>${esc(t(UI.appInstalling))}</p></div>`;
     const fail = a.state === 'failed'
       ? `<p>${esc(t(a.reason === 'checksum' ? UI.appFailChecksum : a.reason === 'network' ? UI.appFailNetwork : a.reason === 'cancelled' ? UI.appFailCancelled : UI.appFailInstall))}</p>` : '';
+    const showFile = a.state === 'failed' && (a.reason === 'install' || a.reason === 'not-detected')
+      ? `<button class="action-secondary" id="appShowBtn">${I.ext} <span>${esc(t(UI.appShowFile))}</span></button>` : '';
     return `<div class="app-status">${meta}
-      <p>${esc(t(UI.appMissing))}</p>${fail}
+      <p>${esc(t(UI.appMissing))}</p>${fail}${showFile}
       <button class="action-secondary" id="appInstallBtn">${esc(t(UI.appInstall))}</button>
       <button class="text-link" id="appManualBtn">${esc(t(UI.appManual))}</button>
     </div>`;
@@ -303,6 +358,8 @@
       api.installApp('openoffice');
       rerender();
     });
+    const sb = $('#appShowBtn');
+    if (sb) sb.addEventListener('click', () => api.showInstaller());
     const mb = $('#appManualBtn');
     if (mb) mb.addEventListener('click', () => { S.appDismissed = true; rerender(); });
     const gb = $('#appGoBtn');
@@ -360,8 +417,9 @@
     if (tgt && hint) {
       x = tgt.x + tgt.w / 2; y = tgt.y + tgt.h / 2; label = t(hint);
     } else {
-      const f = S.view === 'session' ? FOCUS_MAP[key] : null;
+      let f = S.view === 'session' ? FOCUS_MAP[key] : null;
       if (!f) { beacon.hidden = true; lastBeacon = ''; return; }
+      if (f.at === 'start') f = S.win11 ? { at: 'start-11', ...START.win11 } : { at: 'start-10', ...START.win10 };
       const [px, py] = REGIONS[f.at];
       x = innerWidth * px / 100; y = innerHeight * py / 100; label = t(f);
     }
@@ -409,7 +467,8 @@
     if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); }
   });
   document.addEventListener('click', (e) => {
-    if (!menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) setMenu(false);
+    // contains(): a click on the icon inside the button must not close the menu it just opened.
+    if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
   });
 
   function setCollapsed(v) {
@@ -448,6 +507,7 @@
   function renderHome() {
     S.view = 'home';
     api.setTarget(null);
+    if (!me()) return renderWho();
     if (!S.track) return renderTradeChooser();
 
     const cur = currentSession();
@@ -479,17 +539,21 @@
         </div>
         <div class="home-actions">
           <button class="btn-primary" id="goBtn">${allDone ? esc(t(UI.reviewFirst)) : esc(fill(UI.continueSession, { n }))} ${I.arrowR}</button>
+          <button class="text-link" id="acctBtn">${esc(t(UI.acctTitle))}</button>
           <button class="text-link" id="restartBtn">${esc(t(UI.startOver))}</button>
           <button class="text-link" id="tradeBtn">${esc(t(UI.changeTrade))}</button>
+          <button class="text-link" id="switchBtn">${esc(t(UI.switchLearner))}</button>
           <button class="text-link" id="resetBtn">${esc(t(UI.reset))}</button>
         </div>
       </div>`;
-    setCtx(trackName());
+    setCtx([me() && me().name, trackName()].filter(Boolean).join(' · '));
     afterRender();
 
     app.querySelectorAll('[data-session]').forEach((b) => b.addEventListener('click', () => openOverview(b.dataset.session)));
     $('#goBtn').addEventListener('click', () => openOverview(allDone ? C.sessions[0].id : cur.id));
     $('#restartBtn').addEventListener('click', () => openSession(C.sessions[0].id, 0));
+    $('#acctBtn').addEventListener('click', renderAccount);
+    $('#switchBtn').addEventListener('click', renderWho);
     $('#tradeBtn').addEventListener('click', () => { S.track = null; persist(); renderHome(); });
     $('#resetBtn').addEventListener('click', () => {
       if (window.confirm(t(UI.resetConfirm))) {
@@ -686,6 +750,29 @@
       </div>`;
     }
 
+    let acct = '';
+    if (st.save && me()) {
+      const isPw = st.save === 'password';
+      const val = me()[st.save] || '';
+      acct = `<div class="acct-field">
+        <label class="mono-label" for="acctInput">${esc(t(UI.acctSaveHere))}</label>
+        <div class="acct-row">
+          <input id="acctInput" type="${isPw && !S.showPw ? 'password' : 'text'}" value="${esc(val)}" autocomplete="off" spellcheck="false" placeholder="${esc(isPw ? '' : t(UI.acctEmailPh))}" />
+          ${isPw ? `<button class="action-secondary" id="acctShow">${esc(t(S.showPw ? UI.acctHide : UI.acctShow))}</button>` : ''}
+        </div>
+        <p class="acct-saved" id="acctSaved" ${val ? '' : 'hidden'}>${I.check} ${esc(t(UI.acctSaved))}</p>
+      </div>`;
+    } else if (st.acct && me() && me().email) {
+      acct = `<div class="acct-field">
+        <span class="mono-label">${esc(t(UI.acctYours))}</span>
+        <p class="acct-email">${esc(me().email)}</p>
+        <button class="text-link" id="acctLink">${esc(t(UI.acctOpen))}</button>
+      </div>`;
+    }
+
+    const narrow = innerWidth < 1700 && isDesktopStep(S.sid, S.step);
+    const collapseHint = narrow ? `<button class="action-secondary" id="collapseHintBtn">${I.collapse} <span>${esc(t(UI.collapseHint))}</span></button>` : '';
+
     let check = '';
     if (st.check) {
       check = `<label class="check"><input type="checkbox" id="checkBox" ${checked ? 'checked' : ''}><span>${esc(t(st.check))}</span></label>`;
@@ -698,12 +785,13 @@
           <h1 class="step-title">${esc(t(st.t))}</h1>
         </div>
         <div class="step-body">${body}</div>
+        ${collapseHint}
         <div class="hint" id="offTrack" role="status" hidden>
           <p id="offTrackText"></p>
           <button class="action-secondary" id="reopenBtn">${I.ext} <span>${esc(t(UI.reopenPage))}</span></button>
         </div>
         ${appBlock(S.sid)}
-        ${example}${link}${prompt}${tip}${check}
+        ${example}${link}${acct}${prompt}${tip}${check}
         <div class="nav-row">
           <button class="text-link" id="prevBtn">${I.arrowL} ${esc(t(UI.prev))}</button>
           <button class="btn-primary" id="nextBtn" ${nextDisabled ? 'disabled' : ''}>${esc(isLast ? t(UI.finish) : t(UI.next))} ${I.arrowR}</button>
@@ -759,6 +847,25 @@
       setTimeout(() => { copyBtn.innerHTML = `${I.copy} <span>${esc(t(UI.copy))}</span>`; }, 2000);
     });
 
+    const acctInput = $('#acctInput');
+    if (acctInput) {
+      acctInput.addEventListener('input', () => {
+        me()[st.save] = acctInput.value.trim();
+        persist();
+        $('#acctSaved').hidden = !acctInput.value.trim();
+      });
+      const show = $('#acctShow');
+      if (show) show.addEventListener('click', () => {
+        S.showPw = !S.showPw;
+        acctInput.type = S.showPw ? 'text' : 'password';
+        show.textContent = t(S.showPw ? UI.acctHide : UI.acctShow);
+      });
+    }
+    const acctLink = $('#acctLink');
+    if (acctLink) acctLink.addEventListener('click', renderAccount);
+    const chb = $('#collapseHintBtn');
+    if (chb) chb.addEventListener('click', () => setCollapsed(true));
+
     const checkBox = $('#checkBox');
     if (checkBox) checkBox.addEventListener('change', () => {
       S.checked[key] = checkBox.checked;
@@ -783,6 +890,113 @@
     $('#reopenBtn').addEventListener('click', () => { if (exp) api.openInCoach(exp); });
     updateOffTrack();
     bindAppBlock();
+  }
+
+  /* ---------------- WHO IS LEARNING ---------------- */
+  function renderWho() {
+    S.view = 'who';
+    api.setTarget(null);
+    if (S.collapsed) setCollapsed(false);
+    const ids = Object.keys(S.learners);
+    const rows = ids.map((id) => {
+      const l = S.learners[id];
+      const meta = [l.track ? trackName(l.track) : t(UI.whoNoTrade), `${(l.finished || []).length}/${C.sessions.length}`].join(' · ');
+      return `<li class="who-row">
+        <button class="trade" data-who="${esc(id)}">
+          <span class="trade-name">${esc(l.name)}</span>
+          <span class="trade-desc">${esc(meta)}</span>
+        </button>
+        <button class="text-link" data-remove="${esc(id)}">${esc(t(UI.whoRemove))}</button>
+      </li>`;
+    }).join('');
+    app.innerHTML = `
+      <div class="view">
+        <h1 class="hero-title">${esc(t(UI.whoTitle))}</h1>
+        <p class="hero-lede">${esc(t(UI.whoLede))}</p>
+        ${ids.length ? `<ul class="trade-list">${rows}</ul>` : ''}
+        <form class="filter" id="whoForm">
+          <label class="mono-label" for="whoName">${esc(t(UI.whoNew))}</label>
+          <div class="acct-row">
+            <input id="whoName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${esc(t(UI.whoNewPh))}" />
+            <button class="btn-primary" type="submit">${esc(t(UI.whoAdd))} ${I.arrowR}</button>
+          </div>
+        </form>
+      </div>`;
+    setCtx(t(UI.brand));
+    afterRender();
+    app.querySelectorAll('[data-who]').forEach((b) => b.addEventListener('click', () => pickLearner(b.dataset.who)));
+    app.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.remove;
+      if (!window.confirm(fill(UI.whoRemoveConfirm, { name: S.learners[id].name }))) return;
+      delete S.learners[id];
+      if (S.current === id) S.current = null;
+      persist();
+      renderWho();
+    }));
+    $('#whoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#whoName').value.trim();
+      if (!name) { $('#whoName').focus(); return; }
+      const id = 'l' + Date.now().toString(36);
+      S.learners[id] = newLearner(name);
+      pickLearner(id);
+    });
+  }
+
+  async function pickLearner(id) {
+    // Someone else used the coach browser last: sign them out of Gmail, ChatGPT and DeepSeek
+    // so the new learner does not land in the previous learner's accounts.
+    if (S.lastActive && S.lastActive !== id) await api.signOutWeb();
+    S.lastActive = id;
+    loadLearner(id);
+    persist();
+    renderHome();
+  }
+
+  /* ---------------- ACCOUNT NOTEBOOK ---------------- */
+  function renderAccount() {
+    const l = me();
+    if (!l) return renderWho();
+    const back = S.view === 'session' ? { sid: S.sid, step: S.step } : null;
+    S.view = 'account';
+    api.setTarget(null);
+    app.innerHTML = `
+      <div class="view">
+        <h1 class="hero-title">${esc(t(UI.acctTitle))}</h1>
+        <p class="hero-lede">${esc(fill(UI.acctLede, { name: l.name }))}</p>
+        <div class="acct-field">
+          <label class="mono-label" for="acctEmail">${esc(t(UI.acctEmail))}</label>
+          <input id="acctEmail" type="text" value="${esc(l.email || '')}" autocomplete="off" spellcheck="false" placeholder="${esc(t(UI.acctEmailPh))}" />
+        </div>
+        <div class="acct-field">
+          <label class="mono-label" for="acctPw">${esc(t(UI.acctPassword))}</label>
+          <div class="acct-row">
+            <input id="acctPw" type="${S.showPw ? 'text' : 'password'}" value="${esc(l.password || '')}" autocomplete="off" spellcheck="false" />
+            <button class="action-secondary" id="acctShow">${esc(t(S.showPw ? UI.acctHide : UI.acctShow))}</button>
+          </div>
+        </div>
+        <p class="acct-saved" id="acctSaved" hidden>${I.check} ${esc(t(UI.acctSaved))}</p>
+        <p class="hero-lede">${esc(t(UI.acctNote))}</p>
+        <div class="home-actions">
+          <button class="text-link" id="acctBack">${I.arrowL} ${esc(back ? t(UI.prev) : t(UI.backHome))}</button>
+        </div>
+      </div>`;
+    setCtx(l.name);
+    afterRender();
+    const save = () => {
+      l.email = $('#acctEmail').value.trim();
+      l.password = $('#acctPw').value.trim();
+      persist();
+      $('#acctSaved').hidden = false;
+    };
+    $('#acctEmail').addEventListener('input', save);
+    $('#acctPw').addEventListener('input', save);
+    $('#acctShow').addEventListener('click', () => {
+      S.showPw = !S.showPw;
+      $('#acctPw').type = S.showPw ? 'text' : 'password';
+      $('#acctShow').textContent = t(S.showPw ? UI.acctHide : UI.acctShow);
+    });
+    $('#acctBack').addEventListener('click', () => (back ? openSession(back.sid, back.step) : renderHome()));
   }
 
   /* ---------------- COMPLETE ---------------- */
@@ -819,6 +1033,8 @@
     menuBtn.setAttribute('aria-label', t(UI.menuOptions));
     $('#menuFontLabel').textContent = t(UI.menuFont);
     $('#glossaryItem').textContent = t(UI.menuGlossary);
+    $('#acctItem').textContent = t(UI.acctTitle);
+    $('#switchItem').textContent = t(UI.switchLearner);
     $('#collapseBtn').setAttribute('aria-label', t(S.collapsed ? UI.expand : UI.collapse));
     $('#hideItem').textContent = t(UI.menuHide);
     $('#quitItem').textContent = t(UI.menuQuit);
@@ -835,6 +1051,8 @@
     else if (S.view === 'steps') renderSteps();
     else if (S.view === 'session') renderStep();
     else if (S.view === 'glossary') renderGlossary();
+    else if (S.view === 'who') renderWho();
+    else if (S.view === 'account') renderAccount();
     else renderComplete();
   }
 
@@ -857,6 +1075,8 @@
   $('#fontDown').addEventListener('click', () => { S.fs = Math.max(0.9, +(S.fs - 0.1).toFixed(2)); applyFont(); persist(); });
   $('#fontUp').addEventListener('click', () => { S.fs = Math.min(1.4, +(S.fs + 0.1).toFixed(2)); applyFont(); persist(); });
   $('#glossaryItem').addEventListener('click', () => { setMenu(false); renderGlossary(); });
+  $('#acctItem').addEventListener('click', () => { setMenu(false); renderAccount(); });
+  $('#switchItem').addEventListener('click', () => { setMenu(false); renderWho(); });
   $('#hideItem').addEventListener('click', () => { setMenu(false); api.hide(); });
   let quitArmed = false;
   let quitTimer = null;
@@ -872,14 +1092,21 @@
     const saved = await api.loadProgress();
     if (saved) {
       S.lang = saved.lang === 'en' ? 'en' : 'vi';
-      S.track = saved.track || null;
       S.fs = saved.fs || 1;
-      S.done = saved.done || {};
-      S.finished = saved.finished || [];
+      if (saved.v === 2 && saved.learners) {
+        S.learners = saved.learners;
+        S.lastActive = saved.lastActive || null;
+      } else if (saved.track || (saved.finished && saved.finished.length)) {
+        const l = newLearner(S.lang === 'en' ? 'Learner 1' : 'Học viên 1');
+        l.track = saved.track || null; l.done = saved.done || {}; l.finished = saved.finished || [];
+        S.learners = { l1: l };
+        S.lastActive = 'l1';
+      }
     }
     applyLang();
     applyFont();
     api.ready(S.lang);
+    api.sysInfo().then((info) => { S.win11 = !!(info && info.win11); showBeacon(); }).catch(() => {});
     api.checkApp('openoffice').then((v) => {
       S.app.openoffice.installed = !!v;
       rerender();
@@ -920,6 +1147,8 @@
     }
 
     const hash = location.hash || '';
+    if (hash && !Object.keys(S.learners).length) S.learners = { demo: newLearner('Học viên') };
+    if (hash) loadLearner(S.learners[S.lastActive] ? S.lastActive : Object.keys(S.learners)[0]);
     const m = hash.match(/^#\/session\/(s\d)(?:\/(\d+))?/);
     const mo = hash.match(/^#\/overview\/(s\d)/);
     const ms = hash.match(/^#\/steps\/(s\d)/);
@@ -932,7 +1161,8 @@
       if (!S.track) S.track = 'tailoring';
       openSession(m[1], Math.min(parseInt(m[2] || '0', 10), sessionById(m[1]).steps.length - 1));
     } else {
-      renderHome();
+      // The computer is shared: always ask who is learning before anything else.
+      renderWho();
     }
     reportRect();
   }

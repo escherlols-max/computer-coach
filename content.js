@@ -15,8 +15,8 @@ window.COACH_CONTENT = {
       sub: { vi: 'Chìa khóa internet của bạn', en: 'Your key to the internet' },
       needs: { vi: ['Sổ và bút để ghi email, mật khẩu', 'Điện thoại để nhận mã xác minh', 'Máy tính có kết nối mạng'], en: ['A notebook and pen for your email and password', 'A phone to receive the verification code', 'A computer with internet access'] },
       outcomes: {
-        vi: ['Tạo được tài khoản Google của riêng mình', 'Có địa chỉ Gmail và mật khẩu ghi trong sổ', 'Mở được hộp thư Gmail', 'Biết quy tắc giữ mật khẩu an toàn'],
-        en: ['Created your own Google account', 'Wrote down your Gmail address and password', 'Opened your Gmail inbox', 'Learned the password safety rules']
+        vi: ['Tạo được tài khoản Google của riêng mình', 'Có địa chỉ Gmail và mật khẩu ghi trong sổ', 'Mở được hộp thư Gmail', 'Biết tìm lại email và mật khẩu trong Sổ tài khoản'],
+        en: ['Created your own Google account', 'Wrote down your Gmail address and password', 'Opened your Gmail inbox', 'Know where to find your email and password again']
       },
       steps: [
         {
@@ -30,10 +30,10 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Chuẩn bị sổ và bút', en: 'Get a notebook and pen' },
           b: {
-            vi: ['Lấy một quyển sổ nhỏ và bút. Bạn sẽ ghi <strong>địa chỉ email</strong> và <strong>mật khẩu</strong> vào sổ để không quên.', 'Để điện thoại bên cạnh, Google có thể gửi tin nhắn xác minh.'],
-            en: ['Get a small notebook and pen. You will write down your <strong>email address</strong> and <strong>password</strong> so you never lose them.', 'Keep your phone nearby, Google may send a verification text message.']
+            vi: ['Lấy một quyển sổ nhỏ và bút (hoặc thẻ tài khoản giáo viên phát). Bạn sẽ ghi <strong>địa chỉ email</strong> và <strong>mật khẩu</strong> vào đó để không quên.', 'Trợ lý cũng ghi giúp bạn vào <strong>Sổ tài khoản</strong>: mở lại bất cứ lúc nào từ trang chủ của Trợ lý, hoặc nút menu ở góc trên bên phải.', 'Để điện thoại bên cạnh, Google có thể gửi tin nhắn hoặc mã QR để xác minh.'],
+            en: ['Get a small notebook and pen (or the account card your teacher gives you). You will write your <strong>email address</strong> and <strong>password</strong> there so you never lose them.', 'The coach keeps a copy too, in your <strong>Account notebook</strong>: open it any time from the coach’s home page or the menu button at the top right.', 'Keep your phone nearby, Google may send a text message or show a QR code to check it is you.']
           },
-          tip: { vi: 'Cất quyển sổ ở nơi an toàn. Không cho người lạ mượn, không chụp ảnh trang mật khẩu.', en: 'Keep the notebook somewhere safe. Do not lend it to strangers or photograph the password page.' }
+          tip: { vi: 'Cất sổ hoặc thẻ ở nơi an toàn, ví dụ trong ví. Quên mật khẩu? Mở Sổ tài khoản hoặc hỏi giáo viên.', en: 'Keep the notebook or card somewhere safe, like your wallet. Forgot the password? Open the Account notebook or ask your teacher.' }
         },
         {
           t: { vi: 'Mở trang đăng ký', en: 'Open the sign-up page' },
@@ -41,8 +41,8 @@ window.COACH_CONTENT = {
             vi: ['Nhấn nút màu xanh bên dưới. Trang web mở ra trong trình duyệt của trợ lý, bên trái màn hình.', 'Thấy chữ <strong>“Create an account”</strong> nghĩa là bạn đã đến đúng chỗ.'],
             en: ['Press the green button below. The page opens in the coach’s browser, on the left of the screen.', 'If you see <strong>“Create an account”</strong>, you are in the right place.']
           },
-          link: { url: 'https://accounts.google.com/signup', vi: 'Mở trang tạo tài khoản Google', en: 'Open the Google sign-up page' },
-          tip: { vi: 'Trợ lý sẽ viền màu cam đúng ô cần bấm trên trang. Nếu Google báo trình duyệt không an toàn, nhấn Mở bằng Chrome ở thanh trên cùng và làm tiếp trong Chrome.', en: 'The coach outlines the right box on the page in orange. If Google says the browser is not secure, press Open in Chrome on the top bar and carry on in Chrome.' }
+          link: { url: 'https://accounts.google.com/signup?hl=en', vi: 'Mở trang tạo tài khoản Google', en: 'Open the Google sign-up page' },
+          tip: { vi: 'Trợ lý sẽ viền màu cam đúng ô cần bấm trên trang. Nếu Google báo trình duyệt không an toàn, nhấn Mở bằng trình duyệt khác ở thanh trên cùng và làm tiếp ở đó.', en: 'The coach outlines the right box on the page in orange. If Google says the browser is not secure, press Open in another browser on the top bar and carry on there.' }
         },
         {
           t: { vi: "Chọn ‘For my personal use’", en: "Choose ‘For my personal use’" },
@@ -71,6 +71,7 @@ window.COACH_CONTENT = {
             vi: ['Google gợi ý vài địa chỉ. Chọn một gợi ý, hoặc chọn <strong>“Create your own Gmail address”</strong> để tự đặt.', 'Tên tốt: viết liền, không dấu, dễ nhớ. Ví dụ: <strong>an.nguyen.may</strong> hoặc <strong>tiembanhhoa</strong>.', 'Nếu tên đã có người dùng, thêm số: an.nguyen.may1975.', '<strong>Ghi địa chỉ email vào sổ ngay bây giờ.</strong>'],
             en: ['Google suggests a few addresses. Pick one, or choose <strong>“Create your own Gmail address”</strong>.', 'A good name: no spaces, no accents, easy to remember. Example: <strong>an.nguyen.may</strong> or <strong>tiembanhhoa</strong>.', 'If the name is taken, add numbers: an.nguyen.may1975.', '<strong>Write the email address in your notebook now.</strong>']
           },
+          save: 'email',
           tip: { vi: 'Địa chỉ email luôn kết thúc bằng @gmail.com. Đây là “địa chỉ nhà” của bạn trên internet.', en: 'An email address always ends with @gmail.com. It is your “home address” on the internet.' }
         },
         {
@@ -79,35 +80,36 @@ window.COACH_CONTENT = {
             vi: ['Mật khẩu cần <strong>ít nhất 8 ký tự</strong>, nên có cả chữ và số. Cách đặt dễ nhớ: tên tiệm + một con số có ý nghĩa (đừng dùng “12345678”).', 'Nhập mật khẩu hai lần cho giống nhau. Nhấn <strong>Next</strong>.', '<strong>Ghi mật khẩu vào sổ</strong>, ngay cạnh email.'],
             en: ['The password needs <strong>at least 8 characters</strong>, mixing letters and numbers. An easy recipe: your shop name + a meaningful number (never “12345678”).', 'Type it twice so both match. Press <strong>Next</strong>.', '<strong>Write the password in your notebook</strong>, next to the email.']
           },
-          tip: { vi: 'Không chia sẻ mật khẩu với bất kỳ ai, kể cả người tự xưng là nhân viên Google. Google không bao giờ hỏi mật khẩu của bạn.', en: 'Never share your password with anyone, even someone claiming to work for Google. Google will never ask for your password.' }
+          save: 'password',
+          tip: { vi: 'Ghi mật khẩu vào sổ hoặc thẻ tài khoản và vào ô bên dưới. Google không bao giờ gọi điện hỏi mật khẩu: ai gọi hỏi là kẻ lừa đảo.', en: 'Write the password on your card or in your notebook and in the box below. Google never phones to ask for your password: anyone who does is a scammer.' }
         },
         {
           t: { vi: 'Số điện thoại xác minh', en: 'Phone verification' },
           b: {
-            vi: ['Google có thể hỏi số điện thoại để bảo vệ tài khoản. Chọn cờ Việt Nam <strong>+84</strong>, nhập số của bạn và <strong>bỏ số 0 đầu</strong> (0912… → 912…).', 'Nhấn <strong>Next</strong>. Nếu thấy nút <strong>Skip</strong> (Bỏ qua), bạn có thể bỏ qua bước này.'],
-            en: ['Google may ask for a phone number to protect the account. Choose the Vietnam flag <strong>+84</strong> and enter your number <strong>without the leading 0</strong> (0912… → 912…).', 'Press <strong>Next</strong>. If you see a <strong>Skip</strong> button, you may skip this step.']
+            vi: ['Google hỏi số điện thoại để bảo vệ tài khoản. Chọn cờ Việt Nam <strong>+84</strong>, nhập số của bạn và <strong>bỏ số 0 đầu</strong> (0912… → 912…).', 'Nhấn <strong>Next</strong>. Có nút <strong>Skip</strong> (Bỏ qua) cũng <strong>đừng bỏ qua</strong>: nếu quên mật khẩu, Google gửi mã về số này để bạn lấy lại tài khoản.'],
+            en: ['Google asks for a phone number to protect the account. Choose the Vietnam flag <strong>+84</strong> and enter your number <strong>without the leading 0</strong> (0912… → 912…).', 'Press <strong>Next</strong>. Even if you see <strong>Skip</strong>, <strong>do not skip</strong>: if you forget the password, Google sends a code to this number to get your account back.']
           }
         },
         {
-          t: { vi: 'Nhập mã từ tin nhắn', en: 'Enter the code from the text message' },
+          t: { vi: 'Xác minh bằng điện thoại', en: 'Check it is you with your phone' },
           b: {
-            vi: ['Điện thoại nhận tin nhắn có <strong>mã 6 chữ số</strong>. Nhập mã vào trang web rồi nhấn <strong>Next</strong>.', 'Chưa thấy tin nhắn? Đợi 1 phút hoặc nhấn <strong>Resend</strong> (Gửi lại).'],
-            en: ['Your phone receives a text with a <strong>6-digit code</strong>. Type it into the page and press <strong>Next</strong>.', 'No message yet? Wait a minute or press <strong>Resend</strong>.']
+            vi: ['Google làm một trong hai cách:', '<strong>Cách 1, mã 6 chữ số:</strong> điện thoại nhận tin nhắn có mã. Nhập mã vào trang web rồi nhấn <strong>Next</strong>. Chưa thấy? Đợi 1 phút hoặc nhấn <strong>Resend</strong> (Gửi lại).', '<strong>Cách 2, ô vuông đen trắng (mã QR):</strong> mở <strong>Camera</strong> trên điện thoại, hướng vào ô vuông, nhấn vào dòng chữ hiện ra. Điện thoại mở sẵn một tin nhắn: nhấn <strong>Gửi</strong>. Điện thoại cần còn tiền để nhắn tin.'],
+            en: ['Google does one of two things:', '<strong>Way 1, a 6-digit code:</strong> your phone gets a text with a code. Type it into the page and press <strong>Next</strong>. Nothing yet? Wait a minute or press <strong>Resend</strong>.', '<strong>Way 2, a black-and-white square (QR code):</strong> open the <strong>Camera</strong> on your phone, point it at the square and tap the link that appears. The phone opens a ready-made text message: press <strong>Send</strong>. The phone needs credit to send texts.']
           },
           tip: { vi: 'KHÔNG BAO GIỜ đọc mã này cho người khác qua điện thoại, đó là chiêu lừa đảo phổ biến. Mã chỉ dành cho trang web bạn đang mở.', en: 'NEVER read this code to someone over the phone, that is a common scam. The code is only for the page you have open.' }
         },
         {
           t: { vi: 'Đồng ý điều khoản', en: 'Agree to the terms' },
           b: {
-            vi: ['Trang <strong>“Privacy and Terms”</strong> hiện ra. Kéo xuống dưới cùng.', 'Nhấn <strong>“I agree”</strong> (Tôi đồng ý). Vậy là tài khoản đã tạo xong'],
-            en: ['The <strong>“Privacy and Terms”</strong> page appears. Scroll to the bottom.', 'Press <strong>“I agree”</strong>. Your account is now created']
+            vi: ['Trước đó có thể có thêm trang: <strong>“Add recovery email”</strong> → nhấn <strong>Skip</strong>; <strong>“Review your account info”</strong> → nhấn <strong>Next</strong>.', 'Trang <strong>“Privacy and Terms”</strong> hiện ra. Kéo xuống dưới cùng.', 'Nhấn <strong>“I agree”</strong> (Tôi đồng ý). Vậy là tài khoản đã tạo xong'],
+            en: ['You may see extra pages first: <strong>“Add recovery email”</strong> → press <strong>Skip</strong>; <strong>“Review your account info”</strong> → press <strong>Next</strong>.', 'The <strong>“Privacy and Terms”</strong> page appears. Scroll to the bottom.', 'Press <strong>“I agree”</strong>. Your account is now created']
           }
         },
         {
           t: { vi: 'Kiểm tra: mở Gmail', en: 'Check: open Gmail' },
           b: {
-            vi: ['Nhấn nút bên dưới để mở hộp thư Gmail. Thấy màn hình hộp thư (Inbox), <strong>bạn đã thành công</strong>', 'Kiểm tra quyển sổ lần cuối: email + mật khẩu đã ghi chưa? Buổi 5 và 6 sẽ dùng tài khoản này để đăng nhập ChatGPT và DeepSeek.'],
-            en: ['Press the button below to open your Gmail inbox. If you see the Inbox, <strong>you did it</strong>', 'Final notebook check: are the email and password written down? Sessions 5 and 6 will use this account to sign in to ChatGPT and DeepSeek.']
+            vi: ['Nhấn nút bên dưới để mở hộp thư Gmail. Thấy màn hình hộp thư (Inbox), <strong>bạn đã thành công</strong>', 'Kiểm tra lần cuối: email + mật khẩu đã ghi vào sổ (hoặc thẻ) và vào Sổ tài khoản chưa? Buổi 5 và 6 sẽ dùng tài khoản này để đăng nhập ChatGPT và DeepSeek.'],
+            en: ['Press the button below to open your Gmail inbox. If you see the Inbox, <strong>you did it</strong>', 'Final check: are the email and password on your card or in your notebook, and in the Account notebook? Sessions 5 and 6 will use this account to sign in to ChatGPT and DeepSeek.']
           },
           link: { url: 'https://mail.google.com', vi: 'Mở hộp thư Gmail', en: 'Open my Gmail inbox' },
           check: { vi: 'Tôi đã mở được Gmail và đã ghi email + mật khẩu vào sổ.', en: 'I opened Gmail and wrote my email + password in my notebook.' }
@@ -166,24 +168,25 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Cài đặt: Next → Install', en: 'Install: Next → Install' },
           b: {
-            vi: ['Các cửa sổ tiếp theo: cứ nhấn <strong>Next</strong>, giữ nguyên lựa chọn mặc định.', 'Đến cửa sổ <strong>“Ready to Install”</strong>, nhấn <strong>Install</strong>.', 'Chờ 2–5 phút cho thanh xanh chạy xong.'],
-            en: ['On the following screens just press <strong>Next</strong>, keeping the default choices.', 'At <strong>“Ready to Install”</strong>, press <strong>Install</strong>.', 'Wait 2–5 minutes for the green bar to finish.']
+            vi: ['Cửa sổ đầu tiên giải nén bộ cài: nhấn <strong>Next</strong>, rồi <strong>Unpack</strong>, chờ một chút.', 'Các cửa sổ tiếp theo: cứ nhấn <strong>Next</strong>, giữ nguyên lựa chọn mặc định. Ở trang <strong>License Agreement</strong>, chọn <strong>“I accept the terms in the license agreement”</strong> trước rồi mới nhấn Next.', 'Đến cửa sổ <strong>“Ready to Install”</strong>, nhấn <strong>Install</strong>. Chờ 2–5 phút cho thanh xanh chạy xong.'],
+            en: ['The first window unpacks the installer: press <strong>Next</strong>, then <strong>Unpack</strong>, and wait a moment.', 'On the following screens just press <strong>Next</strong>, keeping the default choices. On the <strong>License Agreement</strong> page, first choose <strong>“I accept the terms in the license agreement”</strong>, then press Next.', 'At <strong>“Ready to Install”</strong>, press <strong>Install</strong>. Wait 2–5 minutes for the green bar to finish.']
           }
         },
         {
           t: { vi: 'Hoàn tất cài đặt', en: 'Finish the installation' },
           b: {
-            vi: ['Nhấn <strong>Finish</strong>. OpenOffice đã có trên máy bạn', 'Nhấn phím <strong>Windows</strong> (phím hình cửa sổ trên bàn phím), gõ <strong>writer</strong>, bạn sẽ thấy <strong>Apache OpenOffice Writer</strong> trong kết quả.'],
-            en: ['Press <strong>Finish</strong>. OpenOffice is now on your computer', 'Press the <strong>Windows</strong> key (the key with the window logo), type <strong>writer</strong>, you will see <strong>Apache OpenOffice Writer</strong> in the results.']
+            vi: ['Nhấn <strong>Finish</strong>. OpenOffice đã có trên máy bạn', 'Nhấn phím <strong>Windows</strong> (phím hình cửa sổ trên bàn phím), gõ <strong>writer</strong>, bạn sẽ thấy <strong>OpenOffice Writer</strong> trong kết quả.'],
+            en: ['Press <strong>Finish</strong>. OpenOffice is now on your computer', 'Press the <strong>Windows</strong> key (the key with the window logo), type <strong>writer</strong>, you will see <strong>OpenOffice Writer</strong> in the results.']
           },
           check: { vi: 'Tôi đã cài xong OpenOffice và tìm thấy Writer trong menu Start.', en: 'OpenOffice is installed and I found Writer in the Start menu.' }
         },
         {
           t: { vi: 'Mở Writer, gõ dòng đầu tiên', en: 'Open Writer and type your first lines' },
           b: {
-            vi: ['Nhấn vào <strong>Apache OpenOffice Writer</strong>. Một trang giấy trắng hiện ra, giống Word.', 'Nhấn chuột vào trang giấy và gõ theo gợi ý bên dưới. Nhấn <strong>Enter</strong> để xuống dòng.'],
-            en: ['Click <strong>Apache OpenOffice Writer</strong>. A blank page appears, just like Word.', 'Click on the page and type following the suggestion below. Press <strong>Enter</strong> for a new line.']
+            vi: ['Nhấn vào <strong>OpenOffice Writer</strong>.', 'Lần đầu mở, OpenOffice hiện cửa sổ <strong>Welcome</strong>: nhấn <strong>Next</strong>, gõ tên bạn vào ô <strong>User name</strong> (hoặc để trống), rồi nhấn <strong>Finish</strong>.', 'Một trang giấy trắng hiện ra, giống Word. Nhấn chuột vào trang giấy và gõ theo gợi ý bên dưới. Nhấn <strong>Enter</strong> để xuống dòng.'],
+            en: ['Click <strong>OpenOffice Writer</strong>.', 'The first time it opens, OpenOffice shows a <strong>Welcome</strong> window: press <strong>Next</strong>, type your name in <strong>User name</strong> (or leave it empty), then press <strong>Finish</strong>.', 'A blank page appears, just like Word. Click on the page and type following the suggestion below. Press <strong>Enter</strong> for a new line.']
           },
+          tip: { vi: 'Gõ dấu tiếng Việt: nếu góc phải dưới màn hình có chữ V/E của Unikey, nhấn Ctrl+Shift để chuyển sang V. Nếu không có, nhấn phím Windows + Space để chọn Tiếng Việt – Telex. Gõ: aa = â, ow = ơ, dd = đ, s = sắc, f = huyền, j = nặng.', en: 'Typing Vietnamese accents: if Unikey’s V/E shows at the bottom right of the screen, press Ctrl+Shift to switch to V. If not, press the Windows key + Space and pick Vietnamese – Telex. Type: aa = â, ow = ơ, dd = đ, s = sắc, f = huyền, j = nặng.' },
           ex: {
             tailoring: { vi: ['Tiêu đề: Tiệm May của Tôi', 'Tôi tên là … (tên của bạn).', 'Tiệm chuyên nhận may áo dài và quần áo công sở.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Tailor Shop', 'My name is … (your name).', 'We tailor áo dài and office clothing.', 'Address: …, Phone: …'] },
             bakery: { vi: ['Tiêu đề: Tiệm Bánh của Tôi', 'Tôi tên là … (tên của bạn).', 'Tiệm chuyên bánh sinh nhật và bánh mì tươi mỗi ngày.', 'Địa chỉ: …, Điện thoại: …'], en: ['Title: My Bakery', 'My name is … (your name).', 'We make birthday cakes and fresh bread daily.', 'Address: …, Phone: …'] },
@@ -201,8 +204,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu tài liệu', en: 'Save the document' },
           b: {
-            vi: ['Nhấn giữ phím <strong>Ctrl</strong> rồi nhấn <strong>S</strong> (Ctrl+S). Cửa sổ lưu hiện ra.', 'Bên trái chọn <strong>Documents</strong>. Ô <strong>File name</strong>: gõ <strong>Gioi thieu cua toi</strong>.', 'Ô <strong>File type</strong>: chọn <strong>Microsoft Word 97/2000/XP (.doc)</strong> để file mở được cả bằng Word. (OpenOffice không lưu được .docx.)', 'Nhấn <strong>Save</strong>. Nếu OpenOffice hỏi giữ định dạng nào, chọn nút giữ định dạng Word (<strong>Keep Current Format</strong>).'],
-            en: ['Hold <strong>Ctrl</strong> and press <strong>S</strong> (Ctrl+S). The save window appears.', 'On the left choose <strong>Documents</strong>. In <strong>File name</strong> type <strong>Gioi thieu cua toi</strong>.', 'In <strong>File type</strong> choose <strong>Microsoft Word 97/2000/XP (.doc)</strong> so Word can open it too. (OpenOffice cannot save .docx.)', 'Press <strong>Save</strong>. If OpenOffice asks which format to keep, choose the button that keeps the Word format (<strong>Keep Current Format</strong>).']
+            vi: ['Nhấn giữ phím <strong>Ctrl</strong> rồi nhấn <strong>S</strong> (Ctrl+S). Cửa sổ lưu hiện ra.', 'Bên trái chọn <strong>Documents</strong>. Ô <strong>File name</strong>: gõ <strong>Gioi thieu cua toi</strong>.', 'Ô <strong>Save as type</strong>: chọn <strong>Microsoft Word 97/2000/XP (.doc)</strong> để file mở được cả bằng Word. (OpenOffice không lưu được .docx.)', 'Nhấn <strong>Save</strong>. Nếu OpenOffice hỏi giữ định dạng nào, chọn nút giữ định dạng Word (<strong>Keep Current Format</strong>).'],
+            en: ['Hold <strong>Ctrl</strong> and press <strong>S</strong> (Ctrl+S). The save window appears.', 'On the left choose <strong>Documents</strong>. In <strong>File name</strong> type <strong>Gioi thieu cua toi</strong>.', 'In <strong>Save as type</strong> choose <strong>Microsoft Word 97/2000/XP (.doc)</strong> so Word can open it too. (OpenOffice cannot save .docx.)', 'Press <strong>Save</strong>. If OpenOffice asks which format to keep, choose the button that keeps the Word format (<strong>Keep Current Format</strong>).']
           },
           tip: { vi: 'Thói quen vàng: cứ 5 phút gõ bài, nhấn Ctrl+S một lần. Mất điện cũng không mất bài.', en: 'Golden habit: press Ctrl+S every 5 minutes of typing. A power cut will not erase your work.' }
         },
@@ -245,8 +248,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Mở Calc', en: 'Open Calc' },
           b: {
-            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>calc</strong>, chọn <strong>Apache OpenOffice Calc</strong>.', 'Một lưới ô hiện ra. Ô góc trên bên trái tên là <strong>A1</strong>, cột A, hàng 1. Mỗi ô có “địa chỉ” riêng như vậy.'],
-            en: ['Press the <strong>Windows</strong> key, type <strong>calc</strong>, choose <strong>Apache OpenOffice Calc</strong>.', 'A grid appears. The top-left cell is <strong>A1</strong>, column A, row 1. Every cell has an “address” like that.']
+            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>calc</strong>, chọn <strong>OpenOffice Calc</strong>.', 'Một lưới ô hiện ra. Ô góc trên bên trái tên là <strong>A1</strong>, cột A, hàng 1. Mỗi ô có “địa chỉ” riêng như vậy.'],
+            en: ['Press the <strong>Windows</strong> key, type <strong>calc</strong>, choose <strong>OpenOffice Calc</strong>.', 'A grid appears. The top-left cell is <strong>A1</strong>, column A, row 1. Every cell has an “address” like that.']
           }
         },
         {
@@ -259,8 +262,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Làm hàng tiêu đề', en: 'Create the header row' },
           b: {
-            vi: ['Ô <strong>B1</strong>: gõ <strong>Số lượng</strong> (Quantity), Enter.', 'Ô <strong>C1</strong>: gõ <strong>Đơn giá</strong> (Price), Enter.', 'Ô <strong>D1</strong>: gõ <strong>Thành tiền</strong> (Total), Enter. Hàng 1 giờ là tiêu đề của 4 cột.'],
-            en: ['Cell <strong>B1</strong>: type <strong>Số lượng</strong> (Quantity), Enter.', 'Cell <strong>C1</strong>: type <strong>Đơn giá</strong> (Price), Enter.', 'Cell <strong>D1</strong>: type <strong>Thành tiền</strong> (Total), Enter. Row 1 is now your header.']
+            vi: ['Nhấn chuột vào ô <strong>B1</strong>, gõ <strong>Số lượng</strong> (Quantity), rồi nhấn phím <strong>Tab</strong> để sang phải.', 'Ô <strong>C1</strong>: gõ <strong>Đơn giá</strong> (Price), nhấn <strong>Tab</strong>.', 'Ô <strong>D1</strong>: gõ <strong>Thành tiền</strong> (Total), nhấn <strong>Enter</strong>. Hàng 1 giờ là tiêu đề của 4 cột. (Tab đi sang phải, Enter đi xuống.)'],
+            en: ['Click cell <strong>B1</strong>, type <strong>Số lượng</strong> (Quantity), then press <strong>Tab</strong> to move right.', 'Cell <strong>C1</strong>: type <strong>Đơn giá</strong> (Price), press <strong>Tab</strong>.', 'Cell <strong>D1</strong>: type <strong>Thành tiền</strong> (Total), press <strong>Enter</strong>. Row 1 is now your header. (Tab moves right, Enter moves down.)']
           }
         },
         {
@@ -307,8 +310,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu bảng tính', en: 'Save the spreadsheet' },
           b: {
-            vi: ['Nhấn <strong>Ctrl+S</strong>. Chọn thư mục <strong>Documents</strong>.', 'File name: <strong>Bang tinh cua toi</strong>. File type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
-            en: ['Press <strong>Ctrl+S</strong>. Choose the <strong>Documents</strong> folder.', 'File name: <strong>Bang tinh cua toi</strong>. File type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
+            vi: ['Nhấn <strong>Ctrl+S</strong>. Chọn thư mục <strong>Documents</strong>.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong>. Choose the <strong>Documents</strong> folder.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
           },
           check: { vi: 'Tôi đã nhập 4 mặt hàng thật, có cột thành tiền và tổng cộng tự tính.', en: 'I entered 4 real items with a working total column and grand total.' }
         }
@@ -336,8 +339,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Mở Impress', en: 'Open Impress' },
           b: {
-            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>impress</strong>, chọn <strong>Apache OpenOffice Impress</strong>.', 'Màn hình đầu tiên hỏi loại bài trình chiếu: chọn <strong>Empty presentation</strong> rồi nhấn <strong>Create</strong>.'],
-            en: ['Press the <strong>Windows</strong> key, type <strong>impress</strong>, choose <strong>Apache OpenOffice Impress</strong>.', 'The first screen asks for a presentation type: choose <strong>Empty presentation</strong> and press <strong>Create</strong>.']
+            vi: ['Nhấn phím <strong>Windows</strong>, gõ <strong>impress</strong>, chọn <strong>OpenOffice Impress</strong>.', 'Cửa sổ <strong>Presentation Wizard</strong> hỏi loại bài trình chiếu: chọn <strong>Empty presentation</strong> rồi nhấn <strong>Create</strong>.'],
+            en: ['Press the <strong>Windows</strong> key, type <strong>impress</strong>, choose <strong>OpenOffice Impress</strong>.', 'The <strong>Presentation Wizard</strong> asks for a presentation type: choose <strong>Empty presentation</strong> and press <strong>Create</strong>.']
           }
         },
         {
@@ -356,8 +359,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Thêm slide thứ hai', en: 'Add a second slide' },
           b: {
-            vi: ['Nhấn giữ <strong>Ctrl</strong> rồi nhấn <strong>M</strong> (Ctrl+M), một slide mới hiện ra.', 'Khung tiêu đề: gõ <strong>Sản phẩm & Dịch vụ</strong>.'],
-            en: ['Hold <strong>Ctrl</strong> and press <strong>M</strong> (Ctrl+M), a new slide appears.', 'In the title box type <strong>Sản phẩm & Dịch vụ</strong> (Products & Services).']
+            vi: ['Nhấn menu <strong>Insert</strong> (Chèn) ở thanh trên cùng, rồi nhấn <strong>Slide</strong>. Một slide mới hiện ra.', 'Khung tiêu đề: gõ <strong>Sản phẩm & Dịch vụ</strong>.'],
+            en: ['Click the <strong>Insert</strong> menu on the top bar, then <strong>Slide</strong>. A new slide appears.', 'In the title box type <strong>Sản phẩm & Dịch vụ</strong> (Products & Services).']
           }
         },
         {
@@ -376,8 +379,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Slide 3: liên hệ', en: 'Slide 3: contact' },
           b: {
-            vi: ['Nhấn <strong>Ctrl+M</strong> lần nữa để thêm slide 3.', 'Tiêu đề: <strong>Liên hệ</strong>. Bên dưới gõ: địa chỉ, số điện thoại, giờ mở cửa của bạn.'],
-            en: ['Press <strong>Ctrl+M</strong> again for slide 3.', 'Title: <strong>Liên hệ</strong> (Contact). Below, type your address, phone number and opening hours.']
+            vi: ['Nhấn <strong>Insert → Slide</strong> lần nữa để thêm slide 3.', 'Tiêu đề: <strong>Liên hệ</strong>. Bên dưới gõ: địa chỉ, số điện thoại, giờ mở cửa của bạn.'],
+            en: ['Choose <strong>Insert → Slide</strong> again for slide 3.', 'Title: <strong>Liên hệ</strong> (Contact). Below, type your address, phone number and opening hours.']
           }
         },
         {
@@ -390,8 +393,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu bài trình chiếu', en: 'Save the presentation' },
           b: {
-            vi: ['Nhấn <strong>Ctrl+S</strong> → chọn <strong>Documents</strong> → tên <strong>Gioi thieu nghe cua toi</strong>.', 'File type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
-            en: ['Press <strong>Ctrl+S</strong> → choose <strong>Documents</strong> → name it <strong>Gioi thieu nghe cua toi</strong>.', 'File type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
+            vi: ['Nhấn <strong>Ctrl+S</strong> → chọn <strong>Documents</strong> → tên <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong> → choose <strong>Documents</strong> → name it <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
           }
         },
         {
@@ -437,6 +440,7 @@ window.COACH_CONTENT = {
             vi: ['Nhấn <strong>“Continue with Google”</strong>.', 'Chọn đúng tài khoản Gmail bạn đã tạo ở <strong>Buổi 1</strong>.', 'Google hỏi cho phép chia sẻ tên và email, nhấn <strong>Continue</strong> (Tiếp tục).'],
             en: ['Press <strong>“Continue with Google”</strong>.', 'Choose the Gmail account you created in <strong>Session 1</strong>.', 'Google asks to share your name and email, press <strong>Continue</strong>.']
           },
+          acct: true,
           tip: { vi: 'Đây là sức mạnh của tài khoản Google: một tài khoản đăng nhập được nhiều trang web, không cần nhớ thêm mật khẩu mới.', en: 'This is the power of your Google account: one sign-in for many websites, no new password to remember.' }
         },
         {
@@ -503,8 +507,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Mang kết quả về Writer', en: 'Bring the result back to Writer' },
           b: {
-            vi: ['Bôi đen câu trả lời ưng ý trong ChatGPT, nhấn <strong>Ctrl+C</strong>.', 'Mở file Writer <strong>Gioi thieu cua toi</strong> từ buổi 2, đặt con trỏ cuối bài, nhấn <strong>Ctrl+V</strong>.', 'Sửa lại cho đúng thông tin của bạn rồi Ctrl+S. Bạn vừa dùng AI làm việc thật'],
-            en: ['Select the answer you like in ChatGPT and press <strong>Ctrl+C</strong>.', 'Open your Writer file <strong>Gioi thieu cua toi</strong> from session 2, put the cursor at the end and press <strong>Ctrl+V</strong>.', 'Fix the details to match your shop, then Ctrl+S. You just used AI for real work']
+            vi: ['Dưới câu trả lời ưng ý trong ChatGPT, nhấn nút <strong>Copy</strong> (hai ô vuông chồng lên nhau).', 'Mở file Writer <strong>Gioi thieu cua toi</strong> từ buổi 2, đặt con trỏ cuối bài, nhấn <strong>Ctrl+V</strong>.', 'Sửa lại cho đúng thông tin của bạn rồi Ctrl+S. Bạn vừa dùng AI làm việc thật'],
+            en: ['Under the answer you like in ChatGPT, press the <strong>Copy</strong> button (two overlapping squares).', 'Open your Writer file <strong>Gioi thieu cua toi</strong> from session 2, put the cursor at the end and press <strong>Ctrl+V</strong>.', 'Fix the details to match your shop, then Ctrl+S. You just used AI for real work']
           }
         },
         {
@@ -539,17 +543,18 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Mở DeepSeek', en: 'Open DeepSeek' },
           b: {
-            vi: ['Nhấn nút bên dưới. Trang <strong>chat.deepseek.com</strong> mở ra.', 'Tìm nút <strong>“Sign up”</strong> (Đăng ký) và nhấn vào.'],
-            en: ['Press the button below. <strong>chat.deepseek.com</strong> opens.', 'Find the <strong>“Sign up”</strong> button and press it.']
+            vi: ['Nhấn nút bên dưới. Trang <strong>chat.deepseek.com</strong> mở ra ở trang đăng nhập.', 'Không cần đăng ký riêng: tài khoản Google của bạn dùng được luôn.'],
+            en: ['Press the button below. <strong>chat.deepseek.com</strong> opens on its log-in page.', 'No separate sign-up needed: your Google account works here.']
           },
           link: { url: 'https://chat.deepseek.com', vi: 'Mở trang DeepSeek', en: 'Open DeepSeek' }
         },
         {
           t: { vi: 'Đăng nhập bằng Google', en: 'Sign in with Google' },
           b: {
-            vi: ['Nhấn <strong>“Continue with Google”</strong> và chọn tài khoản Buổi 1, giống hệt cách làm với ChatGPT.', 'Nếu trang hỏi xác minh, làm theo hướng dẫn trên màn hình.'],
-            en: ['Press <strong>“Continue with Google”</strong> and choose your Session 1 account, exactly like ChatGPT.', 'If the page asks for verification, follow the on-screen instructions.']
-          }
+            vi: ['Nhấn <strong>“Log in with Google”</strong> và chọn tài khoản Buổi 1, giống cách làm với ChatGPT.', 'Nếu trang hỏi xác minh, làm theo hướng dẫn trên màn hình.'],
+            en: ['Press <strong>“Log in with Google”</strong> and choose your Session 1 account, just like ChatGPT.', 'If the page asks for verification, follow the on-screen instructions.']
+          },
+          acct: true
         },
         {
           t: { vi: 'Giao diện quen thuộc', en: 'A familiar screen' },

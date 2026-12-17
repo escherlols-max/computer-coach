@@ -3,10 +3,17 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const https = require('https');
+const os = require('os');
 const { execFile, execFileSync } = require('child_process');
 
 // Google flags the "Electron" token in embedded browsers; present as plain Chrome.
 app.userAgentFallback = app.userAgentFallback.replace(/\s?Electron\/[\d.]+/, '');
+// Ask websites for English pages whatever the Windows language, so the buttons match the
+// lessons and the slides ("Next", "I agree", "Continue with Google").
+const PAGE_LANGS = 'en-US,en;q=0.9';
+
+/* Windows 11 is build 22000 and later: its Start button sits in the middle of the taskbar. */
+const isWin11 = () => process.platform === 'win32' && Number(String(os.release()).split('.')[2] || 0) >= 22000;
 
 const progressPath = () => path.join(app.getPath('userData'), 'progress.json');
 const startUrl = 'file:///' + path.join(__dirname, 'start.html').replace(/\\/g, '/');
@@ -65,10 +72,14 @@ function downloadFile(url, dest, onProgress) {
     let out = null;
     const settle = (fn) => { if (settled) return false; settled = true; fn(); return true; };
     const retry = (e) => settle(() => {
-      if (out) out.destroy();
-      const at = onDisk();
-      if (dryLog) fs.appendFileSync(dryLog, `retry ${e.code || ''} ${e.message} resume-from ${at} tries-left ${tries}\n`);
-      if (tries > 0) resolve(attempt(at, tries - 1, url, 0)); else reject(e);
+      // Measure the file only after the write stream has closed, so bytes still in flight
+      // are not written twice when the next attempt resumes.
+      const next = () => {
+        const at = onDisk();
+        if (dryLog) fs.appendFileSync(dryLog, `retry ${e.code || ''} ${e.message} resume-from ${at} tries-left ${tries}\n`);
+        if (tries > 0) resolve(attempt(at, tries - 1, url, 0)); else reject(e);
+      };
+      if (out && !out.closed) { out.once('close', next); out.destroy(); } else next();
     });
     const headers = { 'User-Agent': 'TroLyHocMayTinh' };
     if (from > 0) headers.Range = `bytes=${from}-`;
@@ -127,6 +138,16 @@ function sha256File(file) {
 const dryLog = process.env.APP_DRY_RUN ? path.join(app.getPath('temp'), 'coach-dryrun.log') : null;
 
 let installBusy = false;
+let lastInstaller = null;
+
+function localInstaller(a) {
+  const dirs = [process.env.PORTABLE_EXECUTABLE_DIR, path.dirname(process.execPath), app.getPath('downloads')].filter(Boolean);
+  for (const d of dirs) {
+    const f = path.join(d, a.file);
+    try { if (fs.existsSync(f)) return f; } catch (_) { /* keep looking */ }
+  }
+  return null;
+}
 async function installApp(id, dryRun) {
   const a = APPS[id];
   if (!a || installBusy) return false;
@@ -138,46 +159,55 @@ async function installApp(id, dryRun) {
   let dest = null;
   try {
     if (appInstalled(id)) { send('done'); return true; }
-    const dir = path.join(app.getPath('temp'), 'TroLyHocMayTinh');
-    fs.mkdirSync(dir, { recursive: true });
-    dest = path.join(dir, a.file);
+    // A teacher can put the installer next to the app (for example on the USB stick the
+    // app is copied from), so a whole class does not download 143 MB at the same time.
+    const local = localInstaller(a);
+    let got = 0;
+    let actual = '';
+    if (local && (await sha256File(local)).toLowerCase() === a.sha256.toLowerCase()) {
+      dest = local;
+      actual = a.sha256;
+      got = fs.statSync(local).size;
+    } else {
+      const dir = app.getPath('downloads');
+      fs.mkdirSync(dir, { recursive: true });
+      dest = path.join(dir, a.file);
 
-    let lastPct = -1;
-    const got = await downloadFrom(a.urls, dest, (pct) => {
-      if (pct !== lastPct) { lastPct = pct; send('downloading', { percent: pct }); }
-    });
+      let lastPct = -1;
+      got = await downloadFrom(a.urls, dest, (pct) => {
+        if (pct !== lastPct) { lastPct = pct; send('downloading', { percent: pct }); }
+      });
 
-    send('verifying');
-    const actual = await sha256File(dest);
-    if (actual.toLowerCase() !== a.sha256.toLowerCase()) {
-      fs.rmSync(dest, { force: true });
-      send('failed', { reason: 'checksum' });
-      return false;
+      send('verifying');
+      actual = await sha256File(dest);
+      if (actual.toLowerCase() !== a.sha256.toLowerCase()) {
+        fs.rmSync(dest, { force: true });
+        send('failed', { reason: 'checksum' });
+        return false;
+      }
     }
+    lastInstaller = dest;
     send('verified', { sha256: actual, bytes: got });
     if (dryRun) return true;
 
     send('installing');
-    const ps = `Start-Process -FilePath '${dest.replace(/'/g, "''")}' -ArgumentList '${a.args.join(' ').replace(/'/g, "''")}' -Wait -PassThru | Select-Object -ExpandProperty ExitCode`;
-    let code;
-    try {
-      code = await new Promise((resolve, reject) => {
-        execFile('powershell', ['-NoProfile', '-Command', ps], { windowsHide: true }, (err, stdout, stderr) => {
-          if (err) { err.stderr = String(stderr || ''); reject(err); } else resolve(String(stdout).trim());
-        });
+    // Pressing "No" on the Windows permission prompt is Win32 error 1223 (ERROR_CANCELLED).
+    // Check the number, not the message: the message is translated on Vietnamese Windows.
+    const ps = `try { $p = Start-Process -FilePath '${dest.replace(/'/g, "''")}' -ArgumentList '${a.args.join(' ').replace(/'/g, "''")}' -Wait -PassThru -ErrorAction Stop; exit $p.ExitCode } `
+      + `catch { $n = $_.Exception.NativeErrorCode; if (-not $n -and $_.Exception.InnerException) { $n = $_.Exception.InnerException.NativeErrorCode }; if ($n -eq 1223) { exit 1223 }; exit 1 }`;
+    const code = await new Promise((resolve) => {
+      execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true }, (err) => {
+        resolve(err ? (typeof err.code === 'number' ? err.code : 1) : 0);
       });
-    } catch (e) {
-      // Pressing "No" on the Windows permission prompt makes Start-Process fail with "canceled by the user".
-      const msg = String((e && e.stderr) || '') + String((e && e.message) || '');
-      send('failed', { reason: /cancel/i.test(msg) ? 'cancelled' : 'install', detail: msg.slice(0, 300) });
-      return false;
-    }
-    // The wrapper can exit before the MSI setup it started has finished: wait for OpenOffice to appear.
-    const ok = code === '0' || code === '3010';
-    const deadline = Date.now() + (ok ? 10 * 60 * 1000 : 0);
+    });
+    if (code === 1223) { send('failed', { reason: 'cancelled' }); return false; }
+    // The wrapper can exit before the MSI setup it started has finished, so wait for OpenOffice
+    // to appear: up to 10 minutes after a clean exit, 3 minutes after any other exit code.
+    const ok = code === 0 || code === 3010;
+    const deadline = Date.now() + (ok ? 10 : 3) * 60 * 1000;
     while (!appInstalled(id) && Date.now() < deadline) await sleep(5000);
     if (!appInstalled(id)) {
-      send('failed', { reason: code === '0' || code === '3010' ? 'not-detected' : 'install', code });
+      send('failed', { reason: ok ? 'not-detected' : 'install', code });
       return false;
     }
     send('done');
@@ -220,6 +250,13 @@ function createWindow() {
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.once('ready-to-show', () => win.show());
+  // Closing the coach (Alt+F4, or "Close window" on the taskbar) quits the whole app,
+  // so the browser window cannot be left behind holding the single-instance lock.
+  win.on('closed', () => {
+    win = null;
+    if (bwin && !bwin.isDestroyed()) bwin.destroy();
+    app.quit();
+  });
 
   const hash = (process.env.SHOT_HASH || '').replace(/^#/, '');
   const fileUrl = 'file:///' + path.join(__dirname, 'index.html').replace(/\\/g, '/')
@@ -323,7 +360,7 @@ function createBrowserWindow() {
 
   const wc = bview.webContents;
   wc.setWindowOpenHandler(({ url }) => {
-    if (isHttps(url) || isStartPage(url)) wc.loadURL(url);
+    if (isHttps(url) || isStartPage(url)) wc.loadURL(url).catch(() => {});
     return { action: 'deny' };
   });
   wc.on('will-navigate', (e, url) => { if (!isHttps(url) && !isStartPage(url)) e.preventDefault(); });
@@ -352,7 +389,7 @@ function openInCoach(url) {
   if (!isHttps(url)) return false;
   if (!bwin) createBrowserWindow();
   if (!bwin.isVisible() || bwin.isMinimized()) bwin.show();
-  bview.webContents.loadURL(url);
+  bview.webContents.loadURL(url).catch(() => {});
   sendNavState();
   return true;
 }
@@ -395,20 +432,24 @@ function highlightFn(hints) {
     window.__coachEl = null;
   };
   if (!hints) { restore(); return null; }
+  const visible = (c) => {
+    const r = c.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return false;
+    const cs = getComputedStyle(c);
+    return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0;
+  };
   let el = null;
+  // A selector match counts only if it can be seen: ChatGPT keeps a hidden <textarea>
+  // next to its real message box.
   for (const sel of hints.selectors || []) {
-    try { el = document.querySelector(sel); } catch (e) { el = null; }
+    let all = [];
+    try { all = Array.from(document.querySelectorAll(sel)); } catch (e) { all = []; }
+    el = all.find(visible) || null;
     if (el) break;
   }
   if (!el) {
     const needles = (hints.texts || []).map((s) => s.toLowerCase());
     const cands = Array.from(document.querySelectorAll('a,button,[role=button],input[type=submit],input[type=button],div,span,label,textarea,[contenteditable=true]'));
-    const visible = (c) => {
-      const r = c.getBoundingClientRect();
-      if (r.width < 8 || r.height < 8) return false;
-      const cs = getComputedStyle(c);
-      return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0;
-    };
     const textOf = (c) => ((c.innerText || c.value || c.getAttribute('aria-label') || c.getAttribute('placeholder') || '') + '').trim().toLowerCase();
     const area = (c) => { const r = c.getBoundingClientRect(); return r.width * r.height; };
     let best = null;
@@ -479,7 +520,7 @@ function setTarget(t) {
 }
 
 function toggleVisible() {
-  if (!win) return;
+  if (!win || win.isDestroyed()) return;
   if (win.isVisible() && !win.isMinimized()) win.hide();
   else { win.show(); win.focus(); }
   if (bwin && !bwin.isDestroyed()) bwin.webContents.send('coach-state', win.isVisible() && !win.isMinimized());
@@ -489,30 +530,49 @@ const gotLock = process.env.SHOT ? true : app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.on('second-instance', () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } });
 
   app.whenReady().then(() => {
-    ipcMain.on('win:minimize', () => win && win.minimize());
-    ipcMain.on('win:hide', () => win && win.hide());
-    ipcMain.on('win:close', () => { if (bwin) bwin.destroy(); if (win) win.close(); });
+    ipcMain.on('win:minimize', () => win && !win.isDestroyed() && win.minimize());
+    ipcMain.on('win:hide', () => win && !win.isDestroyed() && win.hide());
+    ipcMain.on('win:close', () => { if (bwin && !bwin.isDestroyed()) bwin.destroy(); if (win && !win.isDestroyed()) win.close(); });
     ipcMain.on('panel-rect', (_e, r) => { panelRect = r; });
     ipcMain.on('coach:target', (_e, t) => setTarget(t));
     ipcMain.on('coach:lang', (_e, lang) => {
       const l = lang === 'en' ? 'en' : 'vi';
       if (bwin && !bwin.isDestroyed()) bwin.webContents.send('lang', l);
       if (bview && !bview.webContents.isDestroyed() && isStartPage(bview.webContents.getURL())) {
-        bview.webContents.loadURL(startUrl + '?lang=' + l);
+        bview.webContents.loadURL(startUrl + '?lang=' + l).catch(() => {});
       }
     });
     ipcMain.on('coach:ready', (_e, lang) => {
       if (bwin) return;
       createBrowserWindow();
       bwin.show();
-      bview.webContents.loadURL(startUrl + '?lang=' + (lang === 'en' ? 'en' : 'vi'));
+      bview.webContents.loadURL(startUrl + '?lang=' + (lang === 'en' ? 'en' : 'vi')).catch(() => {});
     });
     ipcMain.handle('coach:open', (_e, url) => openInCoach(url));
     ipcMain.handle('app:check', (_e, id) => appInstalled(id));
     ipcMain.handle('app:install', (_e, id) => { installApp(id, false); return true; });
+    ipcMain.handle('app:show-installer', () => {
+      const f = lastInstaller || localInstaller(APPS.openoffice);
+      if (f) shell.showItemInFolder(f); else shell.openPath(app.getPath('downloads'));
+      return true;
+    });
+    ipcMain.handle('sys:info', () => ({ win11: isWin11() }));
+    /* A new learner sits down at a shared computer: sign the last learner out of every
+       website (Gmail, ChatGPT, DeepSeek) by clearing what the coach browser remembers. */
+    ipcMain.handle('web:sign-out', async () => {
+      try {
+        await session.defaultSession.clearStorageData();
+        await session.defaultSession.clearCache();
+      } catch (_) { return false; }
+      if (bview && !bview.webContents.isDestroyed()) {
+        try { bview.webContents.navigationHistory.clear(); } catch (_) { /* older Electron */ }
+        bview.webContents.loadURL(startUrl).catch(() => {});
+      }
+      return true;
+    });
 
     ipcMain.on('browser:nav', (_e, { action, arg }) => {
       if (!bwin || !bview) return;
@@ -520,9 +580,9 @@ if (!gotLock) {
       if (action === 'back') wc.goBack();
       else if (action === 'forward') wc.goForward();
       else if (action === 'reload') wc.reload();
-      else if (action === 'home') wc.loadURL(startUrl);
-      else if (action === 'go' && isHttps(arg)) wc.loadURL(arg);
-      else if (action === 'search') wc.loadURL('https://www.google.com/search?q=' + encodeURIComponent(String(arg || '')));
+      else if (action === 'home') wc.loadURL(startUrl).catch(() => {});
+      else if (action === 'go' && isHttps(arg)) wc.loadURL(arg).catch(() => {});
+      else if (action === 'search') wc.loadURL('https://www.google.com/search?q=' + encodeURIComponent(String(arg || ''))).catch(() => {});
       else if (action === 'external') { const u = wc.getURL(); if (isHttps(u)) shell.openExternal(u); }
       else if (action === 'coach') toggleVisible();
       else if (action === 'hide') {
@@ -542,7 +602,13 @@ if (!gotLock) {
       try { return JSON.parse(fs.readFileSync(progressPath(), 'utf8')); } catch (_) { return null; }
     });
     ipcMain.handle('progress:save', (_e, data) => {
-      try { fs.writeFileSync(progressPath(), JSON.stringify(data)); return true; } catch (_) { return false; }
+      // Write a temporary file and rename it, so a power cut mid-write cannot erase everyone's progress.
+      try {
+        const tmp = progressPath() + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify(data));
+        fs.renameSync(tmp, progressPath());
+        return true;
+      } catch (_) { return false; }
     });
 
     app.on('session-created', (s) => {
@@ -556,6 +622,7 @@ if (!gotLock) {
     });
 
     lockPermissions(session.defaultSession);
+    session.defaultSession.setUserAgent(app.userAgentFallback, PAGE_LANGS);
     globalShortcut.register('Control+Alt+H', toggleVisible);
     createWindow();
     if (process.env.APP_DRY_RUN) {
