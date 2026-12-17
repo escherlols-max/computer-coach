@@ -13,7 +13,7 @@ window.COACH_GLOSSARY = [
   { vi: 'Tab', en: 'Tab', dvi: 'Mỗi trang web mở trong một tab. Bạn có thể chuyển qua lại giữa các tab.', den: 'Each web page opens in a tab. You can switch between tabs.' },
   { vi: 'Tải xuống', en: 'Download', dvi: 'Lấy một tệp từ mạng về máy. Tệp tải xong nằm trong thư mục Downloads.', den: 'Bring a file from the internet to your computer. Downloaded files land in the Downloads folder.' },
   { vi: 'Thư mục', en: 'Folder', dvi: 'Nơi cất giữ tệp, giống như một ngăn kéo. Thư mục Documents là nơi bạn lưu bài.', den: 'A place that holds files, like a drawer. The Documents folder is where you save your work.' },
-  { vi: 'Tệp', en: 'File', dvi: 'Một bài làm hoặc một chương trình được cất trong máy, có tên và đuôi như .docx, .xlsx.', den: 'A piece of work or a program stored on the computer, with a name and an ending such as .docx or .xlsx.' },
+  { vi: 'Tệp', en: 'File', dvi: 'Một bài làm hoặc một chương trình được cất trong máy, có tên và đuôi như .doc, .xls.', den: 'A piece of work or a program stored on the computer, with a name and an ending such as .doc or .xls.' },
   { vi: 'Lưu', en: 'Save', dvi: 'Ghi bài vào máy để không mất. Nhấn Ctrl+S thường xuyên.', den: 'Write your work to the computer so it is not lost. Press Ctrl+S often.' },
   { vi: 'Cài đặt', en: 'Install', dvi: 'Đưa một chương trình vào máy để dùng được. OpenOffice cần cài một lần.', den: 'Put a program on the computer so it can be used. OpenOffice is installed once.' },
   { vi: 'Tài khoản', en: 'Account', dvi: 'Tên và mật khẩu của riêng bạn để đăng nhập vào một trang web.', den: 'Your own name and password for signing in to a website.' },

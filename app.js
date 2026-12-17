@@ -111,6 +111,7 @@
     appGoStep: { vi: 'Đi tới bước {n}', en: 'Go to step {n}' },
     appFailChecksum: { vi: 'Tệp tải về không khớp mã kiểm tra, nên trợ lý không chạy nó. Hãy cài theo hướng dẫn.', en: 'The downloaded file failed its integrity check, so the coach will not run it. Install it with the steps.' },
     appFailNetwork: { vi: 'Không tải được OpenOffice. Kiểm tra mạng rồi thử lại, hoặc cài theo hướng dẫn.', en: 'OpenOffice could not be downloaded. Check the connection and try again, or install it with the steps.' },
+    appFailCancelled: { vi: 'Bạn đã nhấn “No” khi Windows hỏi quyền, nên OpenOffice chưa được cài. Nhấn Cài đặt tự động lần nữa và chọn “Yes”.', en: 'You pressed “No” when Windows asked for permission, so OpenOffice was not installed. Press Install automatically again and choose “Yes”.' },
     appFailInstall: { vi: 'Chưa cài được OpenOffice. Hãy mở tệp trong thư mục Downloads và cài theo hướng dẫn.', en: 'OpenOffice was not installed. Open the file in your Downloads folder and install it with the steps.' }
   };
 
@@ -140,12 +141,12 @@
     'bottom-left': [7, 92], 'bottom-center': [42, 88], 'center': [40, 45]
   };
   const FOCUS_MAP = {
-    's1:2': { at: 'center', vi: 'Cửa sổ trình duyệt mở ở giữa màn hình', en: 'The browser window opens mid-screen' },
+    's1:2': { at: 'center', vi: 'Trang web mở trong trình duyệt của trợ lý, bên trái', en: 'The page opens in the coach browser, on the left' },
     's1:11': { at: 'center', vi: 'Hộp thư Gmail nằm trong cửa sổ trình duyệt', en: 'Your Gmail inbox is in the browser window' },
-    's2:6': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' },
+    's2:6': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' },
     's2:8': { at: 'top-center', vi: 'Thanh công cụ nằm phía trên cửa sổ Writer', en: 'The toolbar is at the top of Writer' },
-    's3:1': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' },
-    's4:1': { at: 'bottom-left', vi: 'Nút Start ở góc dưới bên trái', en: 'The Start button is at the bottom-left' }
+    's3:1': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' },
+    's4:1': { at: 'bottom-left', vi: 'Nút Start ở thanh dưới cùng (giữa trên Windows 11, bên trái trên Windows 10)', en: 'The Start button is on the bottom bar (centre on Windows 11, left on Windows 10)' }
   };
 
   /* Exact in-page targets per step (found by selector or visible text inside the coach browser). */
@@ -154,12 +155,11 @@
     's1:3': { texts: ['for my personal use'], vi: 'Nhấn vào đây', en: 'Click here' },
     's1:4': { selectors: ['input[name="firstName"]', 'input[autocomplete="given-name"]'], vi: 'Nhập tên vào ô này', en: 'Type your name here' },
     's1:5': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:6': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:7': { texts: ['create your own gmail address', 'next'], vi: 'Chọn một địa chỉ, rồi nhấn Next', en: 'Pick an address, then press Next' },
-    's1:8': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:9': { texts: ['next', 'skip'], vi: 'Nhấn Next hoặc Skip', en: 'Press Next or Skip' },
-    's1:10': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
-    's1:11': { texts: ['i agree'], vi: 'Nhấn I agree', en: 'Press I agree' },
+    's1:6': { texts: ['create your own gmail address', 'next'], vi: 'Chọn một địa chỉ, rồi nhấn Next', en: 'Pick an address, then press Next' },
+    's1:7': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:8': { texts: ['next', 'skip'], vi: 'Nhấn Next hoặc Skip', en: 'Press Next or Skip' },
+    's1:9': { texts: ['next'], vi: 'Nhấn Next', en: 'Press Next' },
+    's1:10': { texts: ['i agree'], vi: 'Nhấn I agree', en: 'Press I agree' },
     's2:1': { texts: ['download full installation'], vi: 'Nhấn nút tải này', en: 'Press this download button' },
     's5:1': { texts: ['sign up', 'log in'], vi: 'Nhấn Sign up', en: 'Press Sign up' },
     's5:2': { texts: ['continue with google'], vi: 'Nhấn Continue with Google', en: 'Press Continue with Google' },
@@ -176,7 +176,7 @@
 
   /* Steps that happen on the desktop, not in the browser. */
   function isDesktopStep(sid, idx) {
-    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3) || (sid === 's5' && idx === 10) || (sid === 's6' && idx === 6);
+    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3) || (sid === 's5' && idx === 10);
   }
 
   const $ = (sel) => document.querySelector(sel);
@@ -288,7 +288,7 @@
     if (a.state === 'verifying') return `<div class="app-status">${meta}<p>${esc(t(UI.appVerifying))}</p></div>`;
     if (a.state === 'installing') return `<div class="app-status">${meta}<p>${esc(t(UI.appInstalling))}</p></div>`;
     const fail = a.state === 'failed'
-      ? `<p>${esc(t(a.reason === 'checksum' ? UI.appFailChecksum : a.reason === 'network' ? UI.appFailNetwork : UI.appFailInstall))}</p>` : '';
+      ? `<p>${esc(t(a.reason === 'checksum' ? UI.appFailChecksum : a.reason === 'network' ? UI.appFailNetwork : a.reason === 'cancelled' ? UI.appFailCancelled : UI.appFailInstall))}</p>` : '';
     return `<div class="app-status">${meta}
       <p>${esc(t(UI.appMissing))}</p>${fail}
       <button class="action-secondary" id="appInstallBtn">${esc(t(UI.appInstall))}</button>

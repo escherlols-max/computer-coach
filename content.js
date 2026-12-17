@@ -38,11 +38,11 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Mở trang đăng ký', en: 'Open the sign-up page' },
           b: {
-            vi: ['Nhấn nút màu xanh bên dưới. Trình duyệt web (Chrome, Edge hoặc Cốc Cốc) sẽ mở ra.', 'Thấy chữ <strong>“Create an account”</strong> nghĩa là bạn đã đến đúng chỗ.'],
-            en: ['Press the green button below. Your web browser (Chrome, Edge or Coc Coc) will open.', 'If you see <strong>“Create an account”</strong>, you are in the right place.']
+            vi: ['Nhấn nút màu xanh bên dưới. Trang web mở ra trong trình duyệt của trợ lý, bên trái màn hình.', 'Thấy chữ <strong>“Create an account”</strong> nghĩa là bạn đã đến đúng chỗ.'],
+            en: ['Press the green button below. The page opens in the coach’s browser, on the left of the screen.', 'If you see <strong>“Create an account”</strong>, you are in the right place.']
           },
           link: { url: 'https://accounts.google.com/signup', vi: 'Mở trang tạo tài khoản Google', en: 'Open the Google sign-up page' },
-          tip: { vi: 'Trang web mở ở cửa sổ khác, không phải trong ứng dụng này. Làm xong bên đó, quay lại đây nhấn Tiếp theo.', en: 'The website opens in a separate window, not inside this app. Finish the step there, then come back and press Next.' }
+          tip: { vi: 'Trợ lý sẽ viền màu cam đúng ô cần bấm trên trang. Nếu Google báo trình duyệt không an toàn, nhấn Mở bằng Chrome ở thanh trên cùng và làm tiếp trong Chrome.', en: 'The coach outlines the right box on the page in orange. If Google says the browser is not secure, press Open in Chrome on the top bar and carry on in Chrome.' }
         },
         {
           t: { vi: "Chọn ‘For my personal use’", en: "Choose ‘For my personal use’" },
@@ -122,8 +122,8 @@ window.COACH_CONTENT = {
       sub: { vi: 'Writer, phần mềm soạn văn bản miễn phí', en: 'Writer, the free word processor' },
       needs: { vi: ['Máy tính có kết nối mạng', 'Khoảng 15 phút để tải và cài OpenOffice'], en: ['A computer with internet access', 'About 15 minutes to download and install OpenOffice'] },
       outcomes: {
-        vi: ['Cài xong bộ OpenOffice miễn phí', 'Tự gõ và định dạng một văn bản giới thiệu', 'Lưu file.docx mở được bằng Word', 'Biết thói quen Ctrl+S'],
-        en: ['Installed the free OpenOffice suite', 'Typed and formatted an introduction document', 'Saved a.docx file that Word can open', 'Built the Ctrl+S saving habit']
+        vi: ['Cài xong bộ OpenOffice miễn phí', 'Tự gõ và định dạng một văn bản giới thiệu', 'Lưu file .doc mở được bằng Word', 'Biết thói quen Ctrl+S'],
+        en: ['Installed the free OpenOffice suite', 'Typed and formatted an introduction document', 'Saved a .doc file that Word can open', 'Built the Ctrl+S saving habit']
       },
       steps: [
         {
@@ -144,10 +144,10 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Tải bộ cài về máy', en: 'Download the installer' },
           b: {
-            vi: ['Nhấn <strong>“Download full installation”</strong>. Việc tải tự bắt đầu sau vài giây.', 'Chờ tải xong, file khá lớn (khoảng 150–200 MB), có thể mất 2–10 phút tùy mạng.', 'File tải về nằm trong thư mục <strong>Downloads</strong> (Tải xuống).'],
-            en: ['Press <strong>“Download full installation”</strong>. The download starts by itself after a few seconds.', 'Wait for it to finish, the file is large (about 150–200 MB), so 2–10 minutes depending on your connection.', 'The file lands in your <strong>Downloads</strong> folder.']
+            vi: ['Nhấn <strong>“Download full installation”</strong>. Nếu hiện cửa sổ lưu, chọn thư mục <strong>Downloads</strong> rồi nhấn <strong>Save</strong>.', 'Chờ tải xong, file khá lớn (khoảng 150–200 MB), có thể mất 2–10 phút tùy mạng.', 'File tải về nằm trong thư mục <strong>Downloads</strong> (Tải xuống).'],
+            en: ['Press <strong>“Download full installation”</strong>. If a save window appears, choose the <strong>Downloads</strong> folder and press <strong>Save</strong>.', 'Wait for it to finish, the file is large (about 150–200 MB), so 2–10 minutes depending on your connection.', 'The file lands in your <strong>Downloads</strong> folder.']
           },
-          tip: { vi: "Trình duyệt hỏi ‘Keep’ hay ‘Discard’? Chọn Keep (Giữ lại). Windows hiện cảnh báo SmartScreen? Chọn ‘More info’ → ‘Run anyway’, file từ openoffice.org chính thức là an toàn.", en: "Browser asks ‘Keep’ or ‘Discard’? Choose Keep. Windows SmartScreen warning? Choose ‘More info’ → ‘Run anyway’, the file from the official openoffice.org is safe." }
+          tip: { vi: "Windows hiện cảnh báo SmartScreen khi chạy file? Chọn ‘More info’ → ‘Run anyway’, file từ openoffice.org chính thức là an toàn.", en: "Windows SmartScreen warning when you run the file? Choose ‘More info’ → ‘Run anyway’, the file from the official openoffice.org is safe." }
         },
         {
           t: { vi: 'Mở file cài đặt', en: 'Open the installer file' },
@@ -201,16 +201,16 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu tài liệu', en: 'Save the document' },
           b: {
-            vi: ['Nhấn giữ phím <strong>Ctrl</strong> rồi nhấn <strong>S</strong> (Ctrl+S). Cửa sổ lưu hiện ra.', 'Bên trái chọn <strong>Documents</strong>. Ô <strong>File name</strong>: gõ <strong>Gioi thieu cua toi</strong>.', 'Ô <strong>Save as type</strong>: chọn <strong>Word 2007–365 (.docx)</strong> để file mở được cả bằng Word.', 'Nhấn <strong>Save</strong>.'],
-            en: ['Hold <strong>Ctrl</strong> and press <strong>S</strong> (Ctrl+S). The save window appears.', 'On the left choose <strong>Documents</strong>. In <strong>File name</strong> type <strong>Gioi thieu cua toi</strong>.', 'In <strong>Save as type</strong> choose <strong>Word 2007–365 (.docx)</strong> so Word can open it too.', 'Press <strong>Save</strong>.']
+            vi: ['Nhấn giữ phím <strong>Ctrl</strong> rồi nhấn <strong>S</strong> (Ctrl+S). Cửa sổ lưu hiện ra.', 'Bên trái chọn <strong>Documents</strong>. Ô <strong>File name</strong>: gõ <strong>Gioi thieu cua toi</strong>.', 'Ô <strong>File type</strong>: chọn <strong>Microsoft Word 97/2000/XP (.doc)</strong> để file mở được cả bằng Word. (OpenOffice không lưu được .docx.)', 'Nhấn <strong>Save</strong>. Nếu OpenOffice hỏi giữ định dạng nào, chọn nút giữ định dạng Word (<strong>Keep Current Format</strong>).'],
+            en: ['Hold <strong>Ctrl</strong> and press <strong>S</strong> (Ctrl+S). The save window appears.', 'On the left choose <strong>Documents</strong>. In <strong>File name</strong> type <strong>Gioi thieu cua toi</strong>.', 'In <strong>File type</strong> choose <strong>Microsoft Word 97/2000/XP (.doc)</strong> so Word can open it too. (OpenOffice cannot save .docx.)', 'Press <strong>Save</strong>. If OpenOffice asks which format to keep, choose the button that keeps the Word format (<strong>Keep Current Format</strong>).']
           },
           tip: { vi: 'Thói quen vàng: cứ 5 phút gõ bài, nhấn Ctrl+S một lần. Mất điện cũng không mất bài.', en: 'Golden habit: press Ctrl+S every 5 minutes of typing. A power cut will not erase your work.' }
         },
         {
           t: { vi: 'Đóng và mở lại file', en: 'Close and reopen the file' },
           b: {
-            vi: ['Đóng Writer bằng nút <strong>X</strong> góc phải trên.', 'Mở thư mục <strong>Documents</strong>, nhấn đúp file <strong>Gioi thieu cua toi.docx</strong>, bài của bạn vẫn còn nguyên'],
-            en: ['Close Writer with the <strong>X</strong> button in the top-right corner.', 'Open the <strong>Documents</strong> folder and double-click <strong>Gioi thieu cua toi.docx</strong>, your work is all still there']
+            vi: ['Đóng Writer bằng nút <strong>X</strong> góc phải trên.', 'Mở lại Writer, chọn menu <strong>File</strong> → <strong>Recent Documents</strong> → <strong>Gioi thieu cua toi.doc</strong>, bài của bạn vẫn còn nguyên'],
+            en: ['Close Writer with the <strong>X</strong> button in the top-right corner.', 'Open Writer again and choose <strong>File</strong> → <strong>Recent Documents</strong> → <strong>Gioi thieu cua toi.doc</strong>, your work is all still there']
           }
         },
         {
@@ -307,8 +307,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu bảng tính', en: 'Save the spreadsheet' },
           b: {
-            vi: ['Nhấn <strong>Ctrl+S</strong>. Chọn thư mục <strong>Documents</strong>.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Excel 2007–365 (.xlsx)</strong>.', 'Nhấn <strong>Save</strong>.'],
-            en: ['Press <strong>Ctrl+S</strong>. Choose the <strong>Documents</strong> folder.', 'File name: <strong>Bang tinh cua toi</strong>. Save as type: <strong>Excel 2007–365 (.xlsx)</strong>.', 'Press <strong>Save</strong>.']
+            vi: ['Nhấn <strong>Ctrl+S</strong>. Chọn thư mục <strong>Documents</strong>.', 'File name: <strong>Bang tinh cua toi</strong>. File type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong>. Choose the <strong>Documents</strong> folder.', 'File name: <strong>Bang tinh cua toi</strong>. File type: <strong>Microsoft Excel 97/2000/XP (.xls)</strong>.', 'Press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
           },
           check: { vi: 'Tôi đã nhập 4 mặt hàng thật, có cột thành tiền và tổng cộng tự tính.', en: 'I entered 4 real items with a working total column and grand total.' }
         }
@@ -390,8 +390,8 @@ window.COACH_CONTENT = {
         {
           t: { vi: 'Lưu bài trình chiếu', en: 'Save the presentation' },
           b: {
-            vi: ['Nhấn <strong>Ctrl+S</strong> → chọn <strong>Documents</strong> → tên <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>PowerPoint 2007–365 (.pptx)</strong> → nhấn <strong>Save</strong>.'],
-            en: ['Press <strong>Ctrl+S</strong> → choose <strong>Documents</strong> → name it <strong>Gioi thieu nghe cua toi</strong>.', 'Save as type: <strong>PowerPoint 2007–365 (.pptx)</strong> → press <strong>Save</strong>.']
+            vi: ['Nhấn <strong>Ctrl+S</strong> → chọn <strong>Documents</strong> → tên <strong>Gioi thieu nghe cua toi</strong>.', 'File type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → nhấn <strong>Save</strong>. Nếu được hỏi, chọn <strong>Keep Current Format</strong>.'],
+            en: ['Press <strong>Ctrl+S</strong> → choose <strong>Documents</strong> → name it <strong>Gioi thieu nghe cua toi</strong>.', 'File type: <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> → press <strong>Save</strong>. If asked, choose <strong>Keep Current Format</strong>.']
           }
         },
         {
@@ -400,7 +400,7 @@ window.COACH_CONTENT = {
             vi: ['Đến lượt bạn: nhấn <strong>F5</strong> và giới thiệu tiệm của bạn trong 1 phút, như đang nói với khách hàng.', 'Mẹo: nhìn vào người nghe, đừng nhìn màn hình. Nói chậm và mỉm cười.'],
             en: ['Your turn: press <strong>F5</strong> and introduce your shop in one minute, as if speaking to customers.', 'Tip: look at your audience, not the screen. Speak slowly and smile.']
           },
-          check: { vi: 'Tôi đã trình chiếu 3 slide và lưu file.pptx.', en: 'I presented my 3 slides and saved the.pptx file.' }
+          check: { vi: 'Tôi đã trình chiếu 3 slide và lưu file .ppt.', en: 'I presented my 3 slides and saved the .ppt file.' }
         }
       ]
     },

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, screen, globalShortcut, desktopCapturer } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, screen, globalShortcut, desktopCapturer, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -27,7 +27,11 @@ const APPS = {
     ],
     sha256: 'dd56646e4cb7183c9144b9ee1c9ae1f4d24edbb5a92b04f5d9573ac00f80a992',
     file: 'Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe',
-    args: ['/qn', '/norestart'],
+    /* The download is an NSIS wrapper around the MSI setup. These are the switches Apache itself uses
+       for an unattended install (openoffice/devtools/Microsoft Store/Parameters.txt): /S silent wrapper,
+       /NCRC skip the wrapper's CRC (we already checked SHA-256), /GUILEVEL=qn no setup UI,
+       /POSTREMOVE=ON delete the unpacked files afterwards, /PARAM2 passed on to setup.exe. */
+    args: ['/S', '/NCRC', '/GUILEVEL=qn', '/POSTREMOVE=ON', '/PARAM2="/norestart"'],
     paths: [
       'C:\\Program Files\\OpenOffice 4\\program\\soffice.exe',
       'C:\\Program Files (x86)\\OpenOffice 4\\program\\soffice.exe'
@@ -49,42 +53,57 @@ function appInstalled(id) {
   return false;
 }
 
-/* Downloads with resume: a dropped connection continues from where it stopped. */
+/* Downloads with resume: a dropped connection continues from where it stopped.
+   Redirects are followed (SourceForge always redirects to a mirror), at most 10 in a row,
+   and each attempt settles once, so a timeout and a stream error cannot start two retries
+   writing to the same file. */
+const MAX_REDIRECTS = 10;
 function downloadFile(url, dest, onProgress) {
-  const attempt = (from, tries) => new Promise((resolve, reject) => {
+  const onDisk = () => (fs.existsSync(dest) ? fs.statSync(dest).size : 0);
+  const attempt = (from, tries, target, hops) => new Promise((resolve, reject) => {
+    let settled = false;
+    let out = null;
+    const settle = (fn) => { if (settled) return false; settled = true; fn(); return true; };
+    const retry = (e) => settle(() => {
+      if (out) out.destroy();
+      const at = onDisk();
+      if (dryLog) fs.appendFileSync(dryLog, `retry ${e.code || ''} ${e.message} resume-from ${at} tries-left ${tries}\n`);
+      if (tries > 0) resolve(attempt(at, tries - 1, url, 0)); else reject(e);
+    });
     const headers = { 'User-Agent': 'TroLyHocMayTinh' };
     if (from > 0) headers.Range = `bytes=${from}-`;
-    const req = https.get(url, { headers }, (res) => {
+    let req;
+    try { req = https.get(target, { headers }); } catch (e) { return reject(e); }
+    req.on('response', (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.resume();
-        return resolve(attempt(from, tries));
+        let next;
+        try { next = new URL(res.headers.location, target).toString(); } catch (e) { return settle(() => reject(e)); }
+        if (!isHttps(next)) return settle(() => reject(new Error('redirect to non-https')));
+        if (hops >= MAX_REDIRECTS) return settle(() => reject(new Error('too many redirects')));
+        return settle(() => resolve(attempt(from, tries, next, hops + 1)));
       }
+      if (res.statusCode === 416) { res.resume(); return settle(() => resolve(attempt(0, tries, url, 0))); }
+      if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return settle(() => reject(new Error('http ' + res.statusCode))); }
       const resuming = from > 0 && res.statusCode === 206;
-      if (res.statusCode === 416) { res.resume(); return resolve(attempt(0, tries)); }
-      if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return reject(new Error('http ' + res.statusCode)); }
-      const total = Number(res.headers['content-length'] || 0) + (resuming ? from : 0);
-      const out = fs.createWriteStream(dest, { flags: resuming ? 'a' : 'w' });
+      const length = Number(res.headers['content-length'] || 0);
+      const total = length + (resuming ? from : 0);
+      out = fs.createWriteStream(dest, { flags: resuming ? 'a' : 'w' });
       let got = resuming ? from : 0;
       res.on('data', (c) => { got += c.length; onProgress(total ? Math.floor((got / total) * 100) : 0); });
-      res.pipe(out);
-      out.on('finish', () => resolve(got));
-      const retry = (e) => {
-        out.destroy();
-        const onDisk = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
-        if (dryLog) fs.appendFileSync(dryLog, `retry ${e.code || ''} ${e.message} resume-from ${onDisk} tries-left ${tries}\n`);
-        if (tries > 0) resolve(attempt(onDisk, tries - 1)); else reject(e);
-      };
+      res.on('aborted', () => retry(new Error('aborted')));
       res.on('error', retry);
       out.on('error', retry);
+      out.on('finish', () => {
+        if (total && got < total) return retry(new Error('short read'));
+        settle(() => resolve(got));
+      });
+      res.pipe(out);
     });
     req.setTimeout(60000, () => req.destroy(new Error('timeout')));
-    req.on('error', (e) => {
-      if (dryLog) fs.appendFileSync(dryLog, `request-error ${e.code || ''} ${e.message} resume-from ${from} tries-left ${tries}\n`);
-      if (tries > 0) resolve(attempt(from, tries - 1)); else reject(e);
-    });
+    req.on('error', retry);
   });
-  const start = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
-  return attempt(start, 6);
+  return attempt(onDisk(), 6, url, 0);
 }
 
 async function downloadFrom(urls, dest, onProgress) {
@@ -139,10 +158,24 @@ async function installApp(id, dryRun) {
     if (dryRun) return true;
 
     send('installing');
-    const ps = `Start-Process -FilePath '${dest.replace(/'/g, "''")}' -ArgumentList '${a.args.join(' ')}' -Wait -PassThru | Select-Object -ExpandProperty ExitCode`;
-    const code = await new Promise((resolve, reject) => {
-      execFile('powershell', ['-NoProfile', '-Command', ps], { windowsHide: true }, (err, stdout) => (err ? reject(err) : resolve(String(stdout).trim())));
-    });
+    const ps = `Start-Process -FilePath '${dest.replace(/'/g, "''")}' -ArgumentList '${a.args.join(' ').replace(/'/g, "''")}' -Wait -PassThru | Select-Object -ExpandProperty ExitCode`;
+    let code;
+    try {
+      code = await new Promise((resolve, reject) => {
+        execFile('powershell', ['-NoProfile', '-Command', ps], { windowsHide: true }, (err, stdout, stderr) => {
+          if (err) { err.stderr = String(stderr || ''); reject(err); } else resolve(String(stdout).trim());
+        });
+      });
+    } catch (e) {
+      // Pressing "No" on the Windows permission prompt makes Start-Process fail with "canceled by the user".
+      const msg = String((e && e.stderr) || '') + String((e && e.message) || '');
+      send('failed', { reason: /cancel/i.test(msg) ? 'cancelled' : 'install', detail: msg.slice(0, 300) });
+      return false;
+    }
+    // The wrapper can exit before the MSI setup it started has finished: wait for OpenOffice to appear.
+    const ok = code === '0' || code === '3010';
+    const deadline = Date.now() + (ok ? 10 * 60 * 1000 : 0);
+    while (!appInstalled(id) && Date.now() < deadline) await sleep(5000);
     if (!appInstalled(id)) {
       send('failed', { reason: code === '0' || code === '3010' ? 'not-detected' : 'install', code });
       return false;
@@ -324,6 +357,32 @@ function openInCoach(url) {
   return true;
 }
 
+/* ---------------- site permissions ----------------
+   Electron grants every permission request unless the app says otherwise. Pages in the coach
+   browser get copy-to-clipboard and full screen; only the AI chat sites get the microphone
+   (for voice input); nothing gets the camera, location or notifications. */
+const MIC_SITES = ['chatgpt.com', 'chat.deepseek.com', 'gemini.google.com'];
+const hostOf = (u) => { try { return new URL(u).hostname; } catch (_) { return ''; } };
+const onSite = (host, list) => list.some((d) => host === d || host.endsWith('.' + d));
+const ALWAYS_OK = ['clipboard-sanitized-write', 'fullscreen'];
+
+function lockPermissions(ses) {
+  ses.setPermissionRequestHandler((wc, permission, callback, details) => {
+    if (ALWAYS_OK.includes(permission)) return callback(true);
+    if (permission === 'media') {
+      const host = hostOf((details && details.requestingUrl) || (wc && wc.getURL()) || '');
+      const types = (details && details.mediaTypes) || [];
+      return callback(onSite(host, MIC_SITES) && !types.includes('video'));
+    }
+    callback(false);
+  });
+  ses.setPermissionCheckHandler((_wc, permission, origin, details) => {
+    if (ALWAYS_OK.includes(permission)) return true;
+    if (permission === 'media') return onSite(hostOf(origin), MIC_SITES) && !(details && details.mediaType === 'video');
+    return false;
+  });
+}
+
 /* ---------------- in-page target highlighting ---------------- */
 function highlightFn(hints) {
   const prev = window.__coachEl;
@@ -496,6 +555,7 @@ if (!gotLock) {
       });
     });
 
+    lockPermissions(session.defaultSession);
     globalShortcut.register('Control+Alt+H', toggleVisible);
     createWindow();
     if (process.env.APP_DRY_RUN) {
