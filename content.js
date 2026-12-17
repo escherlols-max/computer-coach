@@ -602,12 +602,125 @@ window.COACH_CONTENT = {
             cooking: { vi: ['Nghĩ thực đơn tuần không lặp món', 'Tính khẩu phần cho 40 suất ăn', 'Viết bảng giá tiệc cưới'], en: ['Plan a week menu with no repeats', 'Scale a recipe to 40 servings', 'Draft a wedding catering price list'] },
             hospitality: { vi: ['Viết thư cảm ơn khách đã ở', 'Trả lời đánh giá của khách trên mạng', 'Dịch hướng dẫn cho khách nước ngoài'], en: ['Write a thank-you note to guests', 'Reply to online guest reviews', 'Translate instructions for foreign guests'] }
           }
+        }
+      ]
+    },
+
+    /* ================= SESSION 7 : AI MAKES YOUR FILES ================= */
+    {
+      id: 's7', minutes: 45, icon: 'spark',
+      title: { vi: 'Nhờ AI làm file Word, Excel, PowerPoint', en: 'AI makes your Word, Excel and PowerPoint files' },
+      sub: { vi: 'Bạn đã tự làm, giờ AI làm bản nháp, bạn mở, kiểm tra và sửa', en: 'You made them by hand; now AI drafts them, you open, check and fix' },
+      needs: { vi: ['Tài khoản Google của buổi 1 (xem Sổ tài khoản)', 'OpenOffice đã cài ở buổi 2', 'Ba file tự làm ở buổi 2, 3, 4 để so sánh'], en: ['The Google account from session 1 (see the Account notebook)', 'OpenOffice, installed in session 2', 'Your 3 hand-made files from sessions 2, 3 and 4, to compare'] },
+      outcomes: {
+        vi: ['Nhờ Gemini làm file Word (.docx), Excel (.xlsx) và Google Slides', 'Tải file về máy và mở bằng OpenOffice', 'Kiểm tra, sửa và lưu lại file của AI', 'Biết khi nào tự làm, khi nào nhờ AI'],
+        en: ['Had Gemini make a Word (.docx), an Excel (.xlsx) and a Google Slides file', 'Downloaded the files and opened them in OpenOffice', 'Checked, fixed and saved the AI\'s files', 'Know when to do it yourself and when to ask AI']
+      },
+      steps: [
+        {
+          t: { vi: 'Tự làm trước, rồi nhờ AI', en: 'By hand first, then AI' },
+          b: {
+            vi: ['Ở buổi 2, 3, 4 bạn đã <strong>tự tay</strong> làm một file Word, một file Excel và một bài PowerPoint. Vì vậy bạn biết một file tốt trông thế nào.', 'Hôm nay <strong>Gemini</strong>, trợ lý AI của Google, làm ba file đó giúp bạn. Bạn mở, kiểm tra, sửa và lưu.', 'AI làm <strong>bản nháp</strong>. Người quyết định cuối cùng luôn là bạn.'],
+            en: ['In sessions 2, 3 and 4 you made a Word file, an Excel file and a PowerPoint <strong>by hand</strong>. So you know what a good file looks like.', 'Today <strong>Gemini</strong>, Google\'s AI assistant, makes those three files for you. You open, check, fix and save them.', 'The AI makes a <strong>draft</strong>. You always have the final say.']
+          },
+          tip: { vi: 'Gemini dùng luôn tài khoản Google của bạn, không cần đăng ký thêm. Nó làm được file Word và Excel ngay trong cuộc trò chuyện.', en: 'Gemini uses your Google account, with no extra sign-up. It can make Word and Excel files right in the chat.' }
+        },
+        {
+          t: { vi: 'Mở Gemini', en: 'Open Gemini' },
+          b: {
+            vi: ['Nhấn nút bên dưới. Trang <strong>gemini.google.com</strong> mở ra.', 'Nếu thấy nút <strong>Sign in</strong>, nhấn vào và chọn tài khoản Gmail của bạn. Quên mật khẩu? Mở <strong>Sổ tài khoản</strong>.'],
+            en: ['Press the button below. <strong>gemini.google.com</strong> opens.', 'If you see <strong>Sign in</strong>, press it and choose your Gmail account. Forgot the password? Open the <strong>Account notebook</strong>.']
+          },
+          link: { url: 'https://gemini.google.com', vi: 'Mở Gemini', en: 'Open Gemini' },
+          acct: true
+        },
+        {
+          t: { vi: 'File Word: gửi câu lệnh', en: 'Word file: send the prompt' },
+          b: {
+            vi: ['Nhấn <strong>Sao chép câu lệnh</strong>, bấm vào ô chat của Gemini, nhấn <strong>Ctrl+V</strong>, rồi <strong>Enter</strong>.', 'Câu lệnh nói rõ cần <strong>file Word (.docx)</strong>. Đó là bí quyết: nói tên loại file bạn muốn.'],
+            en: ['Press <strong>Copy prompt</strong>, click the Gemini chat box, press <strong>Ctrl+V</strong>, then <strong>Enter</strong>.', 'The prompt says it wants a <strong>Word file (.docx)</strong>. That is the secret: name the kind of file you want.']
+          },
+          prompts: {
+            tailoring: 'Bạn là người viết quảng cáo cho tiệm may. Hãy tạo một file Word (.docx) giới thiệu tiệm may của tôi: tiêu đề “Tiệm May Hoa”, ba đoạn ngắn về may áo dài, sửa quần áo lấy ngay và đo tại nhà miễn phí, cuối trang có địa chỉ và số điện thoại để trống cho tôi điền.',
+            bakery: 'Bạn là người viết quảng cáo cho tiệm bánh. Hãy tạo một file Word (.docx) giới thiệu tiệm bánh của tôi: tiêu đề “Tiệm Bánh Hương”, ba đoạn ngắn về bánh sinh nhật, bánh mì tươi mỗi ngày và nhận đặt bánh theo mẫu, cuối trang có địa chỉ và số điện thoại để trống cho tôi điền.',
+            cooking: 'Bạn là người viết quảng cáo cho quán ăn. Hãy tạo một file Word (.docx) giới thiệu quán của tôi: tiêu đề “Quán Cơm Ngon”, ba đoạn ngắn về cơm trưa văn phòng, món đặc biệt trong tuần và nhận đặt tiệc, cuối trang có địa chỉ và số điện thoại để trống cho tôi điền.',
+            hospitality: 'Bạn là người viết quảng cáo cho nhà nghỉ. Hãy tạo một file Word (.docx) giới thiệu nhà nghỉ của tôi: tiêu đề “Nhà Nghỉ An Nhiên”, ba đoạn ngắn về phòng sạch có máy lạnh, wifi miễn phí và bữa sáng, cuối trang có địa chỉ và số điện thoại để trống cho tôi điền.'
+          }
+        },
+        {
+          t: { vi: 'Tải file Word về máy', en: 'Download the Word file' },
+          b: {
+            vi: ['Gemini trả lời kèm một <strong>ô file</strong> có tên kết thúc bằng <strong>.docx</strong>.', 'Nhấn nút <strong>tải xuống</strong> (mũi tên chỉ xuống) trên ô file. Nếu máy hỏi lưu ở đâu, chọn <strong>Downloads</strong> rồi nhấn <strong>Save</strong>.', 'Không thấy ô file? Gửi thêm: <strong>“Hãy xuất thành file Word (.docx) để tôi tải về.”</strong>'],
+            en: ['Gemini answers with a <strong>file box</strong> whose name ends in <strong>.docx</strong>.', 'Press the <strong>download</strong> button (arrow pointing down) on the file box. If the computer asks where to save, choose <strong>Downloads</strong> and press <strong>Save</strong>.', 'No file box? Send: <strong>“Please export it as a Word file (.docx) for me to download.”</strong>']
+          },
+          tip: { vi: 'Thấy thông báo “Đã tải xong” ở góc màn hình là file đã nằm trong thư mục Downloads.', en: 'When the “Downloaded” message appears in the corner, the file is in your Downloads folder.' }
+        },
+        {
+          t: { vi: 'Mở file Word bằng Writer, sửa, lưu', en: 'Open it in Writer, fix it, save it' },
+          b: {
+            vi: ['Mở <strong>OpenOffice Writer</strong>. Chọn menu <strong>File</strong> → <strong>Open…</strong>. Bên trái nhấn <strong>Downloads</strong>, nhấn vào file <strong>.docx</strong>, rồi nhấn <strong>Open</strong>.', 'Đọc kỹ. Sửa chỗ sai, điền địa chỉ và số điện thoại thật. Trông hơi khác bản Word một chút là bình thường.', 'Lưu: <strong>File</strong> → <strong>Save As…</strong> → <strong>Documents</strong>, Save as type: <strong>Microsoft Word 97/2000/XP (.doc)</strong> → <strong>Save</strong> → <strong>Keep Current Format</strong>.'],
+            en: ['Open <strong>OpenOffice Writer</strong>. Choose <strong>File</strong> → <strong>Open…</strong>. On the left click <strong>Downloads</strong>, click the <strong>.docx</strong> file, then <strong>Open</strong>.', 'Read it carefully. Fix anything wrong and fill in your real address and phone. A little different from Word is normal.', 'Save: <strong>File</strong> → <strong>Save As…</strong> → <strong>Documents</strong>, Save as type: <strong>Microsoft Word 97/2000/XP (.doc)</strong> → <strong>Save</strong> → <strong>Keep Current Format</strong>.']
+          }
+        },
+        {
+          t: { vi: 'File Excel: gửi câu lệnh và tải về', en: 'Excel file: prompt and download' },
+          b: {
+            vi: ['Quay lại Gemini. Sao chép câu lệnh bên dưới, dán vào ô chat, nhấn Enter.', 'Khi ô file <strong>.xlsx</strong> hiện ra, nhấn nút <strong>tải xuống</strong> như lần trước.'],
+            en: ['Go back to Gemini. Copy the prompt below, paste it into the chat box, press Enter.', 'When the <strong>.xlsx</strong> file box appears, press the <strong>download</strong> button like before.']
+          },
+          prompts: {
+            tailoring: 'Hãy tạo một file Excel (.xlsx) bảng giá vật liệu cho tiệm may của tôi. Các cột: Mặt hàng, Số lượng, Đơn giá, Thành tiền. Năm dòng: vải lụa, chỉ may, cúc áo, dây kéo, vải lót, với số lượng và giá ví dụ bằng đồng. Cột Thành tiền dùng công thức Số lượng × Đơn giá, và một dòng Tổng cộng dùng công thức SUM.',
+            bakery: 'Hãy tạo một file Excel (.xlsx) bảng chi phí nguyên liệu cho tiệm bánh của tôi. Các cột: Mặt hàng, Số lượng, Đơn giá, Thành tiền. Năm dòng: bột mì, đường, bơ, trứng, kem tươi, với số lượng và giá ví dụ bằng đồng. Cột Thành tiền dùng công thức Số lượng × Đơn giá, và một dòng Tổng cộng dùng công thức SUM.',
+            cooking: 'Hãy tạo một file Excel (.xlsx) bảng chi phí đi chợ cho quán ăn của tôi. Các cột: Mặt hàng, Số lượng, Đơn giá, Thành tiền. Năm dòng: gạo, thịt heo, rau, cá, nước mắm, với số lượng và giá ví dụ bằng đồng. Cột Thành tiền dùng công thức Số lượng × Đơn giá, và một dòng Tổng cộng dùng công thức SUM.',
+            hospitality: 'Hãy tạo một file Excel (.xlsx) bảng chi phí đồ dùng phòng cho nhà nghỉ của tôi. Các cột: Mặt hàng, Số lượng, Đơn giá, Thành tiền. Năm dòng: khăn tắm, xà phòng, nước suối, giấy vệ sinh, ga giường, với số lượng và giá ví dụ bằng đồng. Cột Thành tiền dùng công thức Số lượng × Đơn giá, và một dòng Tổng cộng dùng công thức SUM.'
+          }
+        },
+        {
+          t: { vi: 'Mở bằng Calc, kiểm tra công thức', en: 'Open it in Calc, check the formulas' },
+          b: {
+            vi: ['Mở <strong>OpenOffice Calc</strong> → <strong>File</strong> → <strong>Open…</strong> → <strong>Downloads</strong> → file <strong>.xlsx</strong> → <strong>Open</strong>.', 'Nhấn vào một ô <strong>Thành tiền</strong>. Thanh phía trên phải hiện công thức, ví dụ <strong>=B2*C2</strong>. Nếu chỉ thấy một con số, AI đã gõ số thay vì công thức: bạn tự sửa như ở buổi 3.', 'Đổi giá thành giá thật của bạn và xem tổng tự đổi. Lưu thành <strong>Microsoft Excel 97/2000/XP (.xls)</strong> trong <strong>Documents</strong>.'],
+            en: ['Open <strong>OpenOffice Calc</strong> → <strong>File</strong> → <strong>Open…</strong> → <strong>Downloads</strong> → the <strong>.xlsx</strong> file → <strong>Open</strong>.', 'Click a <strong>Thành tiền</strong> (total) cell. The bar at the top should show a formula, like <strong>=B2*C2</strong>. If you only see a number, the AI typed numbers instead of formulas: fix it yourself, as in session 3.', 'Change the prices to your real ones and watch the total change. Save as <strong>Microsoft Excel 97/2000/XP (.xls)</strong> in <strong>Documents</strong>.']
+          }
+        },
+        {
+          t: { vi: 'Bài trình chiếu: nhờ Gemini làm Google Slides', en: 'Slides: ask Gemini for Google Slides' },
+          b: {
+            vi: ['Gemini chưa làm thẳng file PowerPoint, nhưng làm được <strong>Google Slides</strong>, rồi Google Slides tải về thành PowerPoint.', 'Sao chép câu lệnh bên dưới, dán vào Gemini, nhấn Enter. Khi bài Google Slides hiện ra, nhấn vào để <strong>mở</strong> nó.'],
+            en: ['Gemini cannot make a PowerPoint file directly yet, but it can make <strong>Google Slides</strong>, and Google Slides downloads as PowerPoint.', 'Copy the prompt below, paste it into Gemini, press Enter. When the Google Slides presentation appears, click it to <strong>open</strong> it.']
+          },
+          prompts: {
+            tailoring: 'Hãy tạo một bài Google Slides 3 trang giới thiệu tiệm may của tôi. Trang 1: tên tiệm “Tiệm May Hoa” và câu giới thiệu ngắn. Trang 2: ba dịch vụ: may áo dài, sửa quần áo lấy ngay, đo tại nhà. Trang 3: liên hệ, để trống địa chỉ và số điện thoại. Chữ to, ít chữ, dễ đọc.',
+            bakery: 'Hãy tạo một bài Google Slides 3 trang giới thiệu tiệm bánh của tôi. Trang 1: tên tiệm “Tiệm Bánh Hương” và câu giới thiệu ngắn. Trang 2: ba sản phẩm: bánh sinh nhật, bánh mì tươi, bánh đặt theo mẫu. Trang 3: liên hệ, để trống địa chỉ và số điện thoại. Chữ to, ít chữ, dễ đọc.',
+            cooking: 'Hãy tạo một bài Google Slides 3 trang giới thiệu quán ăn của tôi. Trang 1: tên quán “Quán Cơm Ngon” và câu giới thiệu ngắn. Trang 2: ba dịch vụ: cơm trưa văn phòng, món đặc biệt trong tuần, nhận đặt tiệc. Trang 3: liên hệ, để trống địa chỉ và số điện thoại. Chữ to, ít chữ, dễ đọc.',
+            hospitality: 'Hãy tạo một bài Google Slides 3 trang giới thiệu nhà nghỉ của tôi. Trang 1: tên “Nhà Nghỉ An Nhiên” và câu giới thiệu ngắn. Trang 2: ba điểm mạnh: phòng sạch có máy lạnh, wifi miễn phí, bữa sáng. Trang 3: liên hệ, để trống địa chỉ và số điện thoại. Chữ to, ít chữ, dễ đọc.'
+          }
+        },
+        {
+          t: { vi: 'Tải về thành PowerPoint', en: 'Download it as PowerPoint' },
+          b: {
+            vi: ['Trong Google Slides, chọn menu <strong>File</strong> (Tệp) → <strong>Download</strong> (Tải xuống) → <strong>Microsoft PowerPoint (.pptx)</strong>.', 'File <strong>.pptx</strong> được lưu vào thư mục <strong>Downloads</strong>.'],
+            en: ['In Google Slides, choose <strong>File</strong> → <strong>Download</strong> → <strong>Microsoft PowerPoint (.pptx)</strong>.', 'The <strong>.pptx</strong> file is saved in your <strong>Downloads</strong> folder.']
+          }
+        },
+        {
+          t: { vi: 'Mở bằng Impress, trình chiếu, lưu', en: 'Open it in Impress, show it, save it' },
+          b: {
+            vi: ['Mở <strong>OpenOffice Impress</strong> (bấm <strong>Cancel</strong> nếu cửa sổ Presentation Wizard hiện ra) → <strong>File</strong> → <strong>Open…</strong> → <strong>Downloads</strong> → file <strong>.pptx</strong> → <strong>Open</strong>.', 'Nhấn <strong>F5</strong> để xem thử, <strong>Esc</strong> để thoát. Sửa chữ cho đúng, điền liên hệ thật.', 'Lưu thành <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> trong <strong>Documents</strong> → <strong>Keep Current Format</strong>.'],
+            en: ['Open <strong>OpenOffice Impress</strong> (press <strong>Cancel</strong> if the Presentation Wizard appears) → <strong>File</strong> → <strong>Open…</strong> → <strong>Downloads</strong> → the <strong>.pptx</strong> file → <strong>Open</strong>.', 'Press <strong>F5</strong> to preview, <strong>Esc</strong> to stop. Fix the text and fill in your real contact details.', 'Save as <strong>Microsoft PowerPoint 97/2000/XP (.ppt)</strong> in <strong>Documents</strong> → <strong>Keep Current Format</strong>.']
+          }
+        },
+        {
+          t: { vi: 'So sánh và tự làm một file thật', en: 'Compare, then make one real file' },
+          b: {
+            vi: ['Đặt file AI làm cạnh file bạn tự làm. File nào đẹp hơn? File nào đúng hơn? AI nhanh, nhưng <strong>bạn</strong> biết tiệm của mình.', 'Luôn kiểm tra 3 điều: <strong>tên, giá, số điện thoại</strong> đúng; chữ tiếng Việt có dấu đầy đủ; không có thông tin riêng tư.', 'Giờ tự viết câu lệnh cho <strong>một file thật</strong> bạn cần tuần này: bảng giá, thực đơn, danh sách phòng, thông báo nghỉ lễ… Nói rõ loại file: Word, Excel hay Google Slides.'],
+            en: ['Put the AI\'s file next to the one you made by hand. Which looks better? Which is more correct? AI is fast, but <strong>you</strong> know your shop.', 'Always check 3 things: <strong>names, prices, phone numbers</strong> are right; Vietnamese accents are all there; nothing private is in it.', 'Now write your own prompt for <strong>one real file</strong> you need this week: a price list, a menu, a room list, a holiday notice… Say which kind of file: Word, Excel or Google Slides.']
+          }
         },
         {
           t: { vi: 'Bạn đã tốt nghiệp', en: 'You graduated' },
           b: {
-            vi: ['Nhìn lại chặng đường: tài khoản Google ✓, soạn văn bản ✓, bảng tính ✓, trình chiếu ✓, và điều khiển 2 trợ lý AI ✓.', 'Từ hôm nay, máy tính không còn đáng sợ, nó là <strong>người phụ việc</strong> của bạn.', 'Hãy dạy lại một đồng nghiệp hoặc người thân. Dạy lại là cách học sâu nhất.'],
-            en: ['Look back: Google account ✓, documents ✓, spreadsheets ✓, presentations ✓, and commanding two AI assistants ✓.', 'From today the computer is no longer scary, it is your <strong>helper</strong>.', 'Teach a colleague or a family member. Teaching is the deepest way to learn.']
+            vi: ['Nhìn lại chặng đường: tài khoản Google ✓, soạn văn bản ✓, bảng tính ✓, trình chiếu ✓, điều khiển 2 trợ lý AI ✓, và nhờ AI làm file ✓.', 'Từ hôm nay, máy tính không còn đáng sợ, nó là <strong>người phụ việc</strong> của bạn.', 'Hãy dạy lại một đồng nghiệp hoặc người thân. Dạy lại là cách học sâu nhất.'],
+            en: ['Look back: Google account ✓, documents ✓, spreadsheets ✓, presentations ✓, commanding two AI assistants ✓, and getting AI to make your files ✓.', 'From today the computer is no longer scary, it is your <strong>helper</strong>.', 'Teach a colleague or a family member. Teaching is the deepest way to learn.']
           }
         },
         {
@@ -616,7 +729,7 @@ window.COACH_CONTENT = {
             vi: ['Đánh dấu vào ô bên dưới để hoàn thành khóa học.', 'Hẹn gặp bạn trong những công việc thật, với người phụ việc AI luôn sẵn sàng'],
             en: ['Tick the box below to complete the course.', 'See you in your real work, with your AI helper always ready']
           },
-          check: { vi: 'Tôi đã hoàn thành bài tập lớn và sẽ dùng AI ít nhất một lần mỗi tuần.', en: 'I finished the final task and will use AI at least once a week.' }
+          check: { vi: 'Tôi đã nhờ AI làm cả 3 file, mở và sửa được, và sẽ dùng AI ít nhất một lần mỗi tuần.', en: 'I had AI make all 3 files, opened and fixed them, and will use AI at least once a week.' }
         }
       ]
     }

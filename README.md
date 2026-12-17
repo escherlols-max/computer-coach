@@ -12,12 +12,15 @@ Adult learners with little computer experience, in vocational classes. The coach
 
 | # | Session | Minutes | What the learner ends with |
 |---|---|---|---|
-| 1 | Create a Google account | 45 | A Gmail address and password, written in their notebook |
+| 1 | Create a Google account | 45 | A Gmail address and password, on their account card and in the coach's account notebook |
 | 2 | Install OpenOffice, first document | 45 | A `.doc` introduction to their shop (OpenOffice cannot save `.docx`) |
 | 3 | Calc spreadsheet | 40 | A cost sheet that totals itself |
 | 4 | Impress presentation | 40 | A three-slide pitch for their shop |
 | 5 | ChatGPT and the prompt formula | 45 | A working prompt and a finished piece of writing |
 | 6 | DeepSeek and final practice | 40 | One real task completed with AI |
+| 7 | AI makes your files (Gemini) | 45 | A Word, an Excel and a PowerPoint file drafted by AI, opened, checked and saved in OpenOffice |
+
+Session 7 uses Gemini because it is free with the learner's Google account and can make Word (.docx) and Excel (.xlsx) files in the chat; for slides it makes Google Slides, which download as PowerPoint (.pptx). Apache OpenOffice opens all three (it can read, not write, these formats), and learners save them as .doc/.xls/.ppt.
 
 Every example and sample prompt follows the trade chosen at the start: tailoring, bakery, cooking or hospitality.
 
@@ -28,7 +31,7 @@ Every example and sample prompt follows the trade chosen at the start: tailoring
 - **Cursor ring** so nobody loses the pointer.
 - **Stays on track:** if the learner wanders to another site, a hint offers to reopen the right page; if the connection drops, a notice says so with a retry.
 - **Stuck help** on every step, a **step list** to jump anywhere in a session, and a 39-term **computer glossary** in both languages.
-- **OpenOffice on request:** sessions 2 to 4 offer to download, verify and install it.
+- **OpenOffice on request:** sessions 2 to 4 and 7 offer to download, verify and install it.
 - **Site permissions:** pages in the built-in browser can copy to the clipboard and go full screen; only ChatGPT, DeepSeek and Gemini may use the microphone. Camera, location and notifications are always refused.
 - **Shared classroom computers:** the coach opens on **Ai đang học?** (Who is learning?). Each learner picks their name and gets their own trade, progress and account notebook. Switching to a different learner signs the previous one out of every website in the built-in browser (Gmail, ChatGPT, DeepSeek).
 - **Account notebook (Sổ tài khoản):** the Gmail and password steps of session 1 save the address and password under the learner's name, and the coach shows them again on request (home page, or the menu). They are stored **as plain text** in `progress.json` on that computer, by design: learners in this course forget passwords, and a lost account blocks sessions 5 and 6. Anyone using the computer can open it, so it is for the course's Google account only, never bank passwords.
@@ -58,7 +61,7 @@ Every example and sample prompt follows the trade chosen at the start: tailoring
 
 ## Download and run
 
-1. Download `TroLyHocMayTinh-2.5.0.exe` from [Releases](../../releases). It is a single portable file (about 84 MB); copy it to a USB stick if you like.
+1. Download `TroLyHocMayTinh-2.6.0.exe` from [Releases](../../releases). It is a single portable file (about 84 MB); copy it to a USB stick if you like.
 2. Double-click it. Nothing needs installing for the coach itself.
 3. The file is not code-signed, so Windows SmartScreen may warn: choose **More info**, then **Run anyway**.
 
@@ -66,7 +69,7 @@ The coach needs Windows 10 or Windows 11, 64-bit, and an internet connection for
 
 ## OpenOffice installation
 
-Sessions 2 to 4 need Apache OpenOffice. When it is missing, the coach offers **Cài đặt tự động** (Install automatically):
+Sessions 2 to 4 and 7 need Apache OpenOffice. When it is missing, the coach offers **Cài đặt tự động** (Install automatically):
 
 1. If `Apache_OpenOffice_4.1.17_Win_x86_install_en-US.exe` sits next to the coach's .exe (for example on the class USB stick) or in Downloads, and its checksum matches, it uses that file. Otherwise it downloads the official 4.1.17 Windows installer (143 MB) into Downloads from `downloads.apache.org`, falling back to the SourceForge mirror and then `archive.apache.org` (where Apache moves a version once a newer one is out). Redirects are followed, and a dropped connection resumes where it stopped.
 2. It runs the installer only if the file's SHA-256 equals the value published by Apache (pinned in `main.js`).
@@ -84,7 +87,7 @@ The app is built on Electron 45, which supports 64-bit Windows 10 and Windows 11
 - On Windows 11, Smart App Control (on by default on some new PCs) can block the unsigned coach with no "Run anyway" option. Turn it off in Windows Security before class, or sign the release.
 - The websites the course uses change over time. When a button cannot be found, the coach falls back to a general marker instead of pointing at the wrong thing.
 - The automatic OpenOffice install has been verified up to the checksum: the real 143 MB installer downloads (resuming after a dropped connection) and its SHA-256 matches. The silent install now uses Apache's own unattended switches, but it has still not been run on a real machine; try it once before class.
-- Version 2.5.0 runs on Electron 45. Run `npm start` once and click through a session before building the release.
+- Version 2.6.0 runs on Electron 45. Run `npm start` once and click through a session before building the release.
 - There is no auto-update; download a new release when one appears.
 
 ## Development
@@ -97,7 +100,7 @@ npm run dist     # build the portable .exe into dist/
 
 | File | What it holds |
 |---|---|
-| `content.js` | The curriculum: 6 sessions, every step, both languages, examples per trade |
+| `content.js` | The curriculum: 7 sessions, every step, both languages, examples per trade |
 | `glossary.js` | The bilingual computer glossary |
 | `app.js`, `styles.css`, `index.html` | The coach panel |
 | `main.js`, `preload.js` | Overlay window, built-in browser, element highlighting, installer, progress storage |

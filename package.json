@@ -1,7 +1,7 @@
 {
   "name": "computer-coach",
   "productName": "Tro Ly Hoc May Tinh",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Guided overlay that teaches Vietnamese teachers and students Google accounts, OpenOffice, and AI chatbots step by step.",
   "main": "main.js",
   "scripts": {

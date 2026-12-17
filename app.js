@@ -208,13 +208,19 @@
     's5:8': chatBox,
     's6:1': googleLogin,
     's6:2': googleLogin,
+    's7:1': { texts: ['sign in'], vi: 'Nếu thấy Sign in, nhấn vào đây', en: 'If you see Sign in, press it' },
+    's7:2': chatBox,
+    's7:3': { texts: ['download', 'tải xuống'], vi: 'Nhấn nút tải xuống trên ô file', en: 'Press download on the file box' },
+    's7:5': chatBox,
+    's7:7': chatBox,
+    's7:8': { texts: ['file'], selectors: ['#docs-file-menu'], vi: 'File → Download → Microsoft PowerPoint (.pptx)', en: 'File → Download → Microsoft PowerPoint (.pptx)' },
     's6:3': chatBox,
     's6:4': chatBox
   };
 
   /* Steps that happen on the desktop, not in the browser. */
   function isDesktopStep(sid, idx) {
-    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3);
+    return sid === 's3' || sid === 's4' || (sid === 's2' && idx >= 3) || (sid === 's7' && (idx === 4 || idx === 6 || idx === 9));
   }
 
   const $ = (sel) => document.querySelector(sel);
@@ -325,7 +331,7 @@
   });
 
   /* ---------- apps the lessons need ---------- */
-  function needsOpenOffice(sid) { return sid === 's2' || sid === 's3' || sid === 's4'; }
+  function needsOpenOffice(sid) { return sid === 's2' || sid === 's3' || sid === 's4' || sid === 's7'; }
   function appBlock(sid) {
     if (!needsOpenOffice(sid) || S.appDismissed) return '';
     const a = S.app.openoffice;
