@@ -332,6 +332,8 @@ body.coach-hidden #panel, body.coach-hidden #halo, body.coach-hidden #beacon { d
 
 .home-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 32px; }
 .who-back { margin-bottom: 16px; }
+.needs-box { margin: 20px 0 0; padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; }
+.needs-box .mono-label { display: block; margin-bottom: 8px; }
 
 .trade-list { margin-top: 24px; }
 .trade-list li { border-top: 1px solid var(--line); }

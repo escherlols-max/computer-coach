@@ -55,7 +55,7 @@
     learned: { vi: 'Bạn đã làm được', en: 'You can now' },
     willDo: { vi: 'Bạn sẽ làm được', en: 'You will be able to' },
     needs: { vi: 'Cần chuẩn bị', en: 'What you need' },
-    backHome: { vi: 'Về trang chủ', en: 'Back to home' },
+    backHome: { vi: 'Về trang đầu', en: 'Back to the start' },
     nextSession: { vi: 'Học buổi {n}', en: 'Start session {n}' },
     continueSession: { vi: 'Tiếp tục buổi {n}', en: 'Continue session {n}' },
     startSession: { vi: 'Bắt đầu buổi {n}', en: 'Start session {n}' },
@@ -287,6 +287,16 @@
     const next = C.sessions.find((s) => !S.finished.includes(s.id));
     return next || C.sessions[C.sessions.length - 1];
   }
+  /* Linear course: the next unfinished step, carrying on across session borders. */
+  function resumeLesson() {
+    for (const s of C.sessions) {
+      const f = firstUnfinished(s);
+      if (f >= 0) return openSession(s.id, f);
+      if (!S.finished.includes(s.id)) return openSession(s.id, s.steps.length - 1);
+    }
+    S.sid = C.sessions[C.sessions.length - 1].id;
+    renderComplete();
+  }
   function trackName(id) { const tr = C.tracks.find((x) => x.id === (id === undefined ? S.track : id)); return tr ? t(tr) : ''; }
   function sessionCtx(sid) { return fill(UI.ctxSession, { n: sessionIndex(sid) + 1, total: C.sessions.length }); }
 
@@ -405,23 +415,30 @@
   const ring = beacon.querySelector('.beacon-ring');
   const cursorTarget = { x: innerWidth * 0.4, y: innerHeight * 0.45 };
   const cursorPos = { ...cursorTarget };
-  let cursorInside = false;
   let cursorSeen = false;
   let lastBeacon = '';
+  let haloRaf = 0;
+  let haloShown = false;
 
-  api.onCursor((p) => {
-    cursorTarget.x = p.x; cursorTarget.y = p.y;
-    cursorInside = p.inside; cursorSeen = true;
-  });
-
-  function overlayLoop() {
-    cursorPos.x += (cursorTarget.x - cursorPos.x) * 0.4;
-    cursorPos.y += (cursorTarget.y - cursorPos.y) * 0.4;
+  /* The ring animates only while it is still catching up with the cursor; when idle there is
+     no animation frame running, so the transparent overlay costs nothing on old laptops. */
+  function animHalo() {
+    haloRaf = 0;
+    const dx = cursorTarget.x - cursorPos.x, dy = cursorTarget.y - cursorPos.y;
+    if (dx * dx + dy * dy < 0.25) { cursorPos.x = cursorTarget.x; cursorPos.y = cursorTarget.y; }
+    else { cursorPos.x += dx * 0.4; cursorPos.y += dy * 0.4; }
     halo.style.transform = `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`;
-    halo.classList.toggle('on', cursorSeen && !cursorInside);
-    requestAnimationFrame(overlayLoop);
+    if (cursorPos.x !== cursorTarget.x || cursorPos.y !== cursorTarget.y) haloRaf = requestAnimationFrame(animHalo);
   }
-  requestAnimationFrame(overlayLoop);
+  api.onCursor((p) => {
+    const moved = p.x !== cursorTarget.x || p.y !== cursorTarget.y;
+    cursorTarget.x = p.x; cursorTarget.y = p.y;
+    cursorSeen = true;
+    const show = !p.inside;
+    if (show !== haloShown) { haloShown = show; halo.classList.toggle('on', show); }
+    if (moved && !haloRaf) haloRaf = requestAnimationFrame(animHalo);
+  });
+  halo.style.transform = `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`;
 
   function showBeacon() {
     const key = stepKey(S.sid, S.step);
@@ -540,70 +557,6 @@
     updateMini();
   }
 
-  /* ---------------- HOME ---------------- */
-  function renderHome() {
-    S.view = 'home';
-    api.setTarget(null);
-    setPaneVisible(true);
-    if (!me()) return renderWho();
-    if (!S.track) return renderTradeChooser();
-
-    const cur = currentSession();
-    const allDone = S.finished.length === C.sessions.length;
-    const stops = C.sessions.map((s) => {
-      const finished = S.finished.includes(s.id);
-      const isCurrent = s.id === cur.id && !allDone;
-      const dc = doneCount(s.id);
-      const total = s.steps.length;
-      const status = finished ? t(UI.statusDone) : dc > 0 ? `${dc}/${total} ${t(UI.stepsWord)}` : t(UI.statusNew);
-      const cls = finished ? 'done' : isCurrent ? 'current' : '';
-      return `<li><button class="stop ${cls}" data-session="${s.id}">
-        <span class="stop-dot"></span>
-        <span class="stop-name">${esc(t(s.title))}</span>
-        <span class="stop-meta">${s.minutes} ${t(UI.min)} · ${status}</span>
-      </button></li>`;
-    }).join('');
-
-    const n = sessionIndex(cur.id) + 1;
-    app.innerHTML = `
-      <div class="view">
-        <button class="text-link who-back" id="whoBack">${I.arrowL} ${esc(t(UI.switchLearner))}</button>
-        <div class="hero-num"><span class="num">${n}</span><span class="num-unit">/ ${C.sessions.length}</span></div>
-        <p class="hero-sentence">${esc(t(cur.sub))}</p>
-        <ol class="path">${stops}</ol>
-        <div class="stats">
-          <div><span class="stat-label">${esc(t(UI.statDone))}</span><span class="stat-value">${S.finished.length}</span></div>
-          <div><span class="stat-label">${esc(t(UI.statSteps))}</span><span class="stat-value">${totalStepsDone()}</span></div>
-          <div><span class="stat-label">${esc(t(UI.statLength))}</span><span class="stat-value">${cur.minutes} ${t(UI.min)}</span></div>
-        </div>
-        <div class="home-actions">
-          <button class="btn-primary" id="goBtn">${allDone ? esc(t(UI.reviewFirst)) : esc(fill(UI.continueSession, { n }))} ${I.arrowR}</button>
-          <button class="text-link" id="acctBtn">${esc(t(UI.acctTitle))}</button>
-          <button class="text-link" id="restartBtn">${esc(t(UI.startOver))}</button>
-          <button class="text-link" id="tradeBtn">${esc(t(UI.changeTrade))}</button>
-          <button class="text-link" id="switchBtn">${esc(t(UI.switchLearner))}</button>
-          <button class="text-link" id="resetBtn">${esc(t(UI.reset))}</button>
-        </div>
-      </div>`;
-    setCtx([me() && me().name, trackName()].filter(Boolean).join(' · '));
-    afterRender();
-
-    app.querySelectorAll('[data-session]').forEach((b) => b.addEventListener('click', () => openOverview(b.dataset.session)));
-    $('#whoBack').addEventListener('click', renderWho);
-    $('#goBtn').addEventListener('click', () => openOverview(allDone ? C.sessions[0].id : cur.id));
-    $('#restartBtn').addEventListener('click', () => openSession(C.sessions[0].id, 0));
-    $('#acctBtn').addEventListener('click', renderAccount);
-    $('#switchBtn').addEventListener('click', renderWho);
-    $('#tradeBtn').addEventListener('click', () => { S.track = null; persist(); renderHome(); });
-    $('#resetBtn').addEventListener('click', () => {
-      if (window.confirm(t(UI.resetConfirm))) {
-        S.done = {}; S.finished = []; S.checked = {}; S.opened = {};
-        persist();
-        renderHome();
-      }
-    });
-  }
-
   function renderTradeChooser() {
     setPaneVisible(true);
     const rows = C.tracks.map((tr) => `
@@ -624,85 +577,13 @@
     app.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('click', () => {
       S.track = b.dataset.track;
       persist();
-      renderHome();
+      resumeLesson();
     }));
-  }
-
-  /* ---------------- SESSION OVERVIEW ---------------- */
-  function openOverview(sid) {
-    S.view = 'overview';
-    S.sid = sid;
-    api.setTarget(null);
-    setPaneVisible(true);
-    const s = sessionById(sid);
-    const n = sessionIndex(sid) + 1;
-    const dc = doneCount(sid);
-    const total = s.steps.length;
-    const startAt = resumeIndex(s);
-    const startLabel = dc > 0 && firstUnfinished(s) >= 0 ? fill(UI.resumeFrom, { n: startAt + 1 }) : fill(UI.startSession, { n });
-    const meta = `${total} ${t(UI.stepsWord)} · ${s.minutes} ${t(UI.min)}` + (dc > 0 ? ` · ${fill(UI.stepsDone, { n: `${dc}/${total}` })}` : '');
-    const needs = s.needs ? t(s.needs) : [];
-    app.innerHTML = `
-      <div class="view">
-        <div class="hero-num"><span class="num">${n}</span><span class="num-unit">/ ${C.sessions.length}</span></div>
-        <h1 class="step-title">${esc(t(s.title))}</h1>
-        <p class="hero-sentence">${esc(t(s.sub))}</p>
-        <p class="meta-row">${esc(meta)}</p>
-        <h2 class="mono-label section-label">${esc(t(UI.willDo))}</h2>
-        <ul class="can-do">${t(s.outcomes).map((o) => `<li>${I.check}<span>${esc(o)}</span></li>`).join('')}</ul>
-        ${needs.length ? `<h2 class="mono-label section-label">${esc(t(UI.needs))}</h2>
-        <ul class="plain-list">${needs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-        ${appBlock(sid)}
-        <div class="home-actions">
-          <button class="btn-primary" id="startBtn">${esc(startLabel)} ${I.arrowR}</button>
-          <button class="text-link" id="stepsBtn">${esc(fill(UI.viewSteps, { n: total }))}</button>
-          ${dc > 0 ? `<button class="text-link" id="restartSessionBtn">${esc(t(UI.restartSession))}</button>` : ''}
-          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.backHome))}</button>
-        </div>
-      </div>`;
-    setCtx(sessionCtx(sid));
-    afterRender();
-    $('#startBtn').addEventListener('click', () => openSession(sid, startAt));
-    $('#stepsBtn').addEventListener('click', renderSteps);
-    const rs = $('#restartSessionBtn');
-    if (rs) rs.addEventListener('click', () => openSession(sid, 0));
-    $('#homeLink').addEventListener('click', renderHome);
-    bindAppBlock();
-  }
-
-  /* ---------------- STEP LIST ---------------- */
-  function renderSteps() {
-    S.view = 'steps';
-    api.setTarget(null);
-    setPaneVisible(true);
-    const s = sessionById(S.sid);
-    const n = sessionIndex(s.id) + 1;
-    const rows = s.steps.map((st, i) => {
-      const isDone = (S.done[s.id] || []).includes(i);
-      const meta = isDone ? t(UI.statusDone) : '';
-      return `<li><button class="stop ${isDone ? 'done' : ''}" data-step="${i}">
-        <span class="step-num">${i + 1}</span>
-        <span class="stop-name">${esc(t(st.t))}</span>
-        ${meta ? `<span class="stop-meta">${esc(meta)}</span>` : ''}
-      </button></li>`;
-    }).join('');
-    app.innerHTML = `
-      <div class="view">
-        <h1 class="step-title">${esc(fill(UI.stepsTitle, { n }))}</h1>
-        <p class="meta-row">${s.steps.length} ${esc(t(UI.stepsWord))} · ${esc(fill(UI.stepsDone, { n: `${doneCount(s.id)}/${s.steps.length}` }))}</p>
-        <ol class="path step-list">${rows}</ol>
-        <div class="home-actions">
-          <button class="text-link" id="backOverview">${I.arrowL} ${esc(t(UI.prev))}</button>
-        </div>
-      </div>`;
-    setCtx(sessionCtx(s.id));
-    afterRender();
-    app.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => openSession(s.id, Number(b.dataset.step))));
-    $('#backOverview').addEventListener('click', () => openOverview(s.id));
   }
 
   /* ---------------- GLOSSARY ---------------- */
   function renderGlossary() {
+    const back = S.view === 'session' ? { sid: S.sid, step: S.step } : null;
     S.view = 'glossary';
     api.setTarget(null);
     setPaneVisible(true);
@@ -718,7 +599,7 @@
         <dl class="glossary" id="glist"></dl>
         <p class="hero-lede" id="gempty" hidden>${esc(t(UI.glossaryEmpty))}</p>
         <div class="home-actions">
-          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.backHome))}</button>
+          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.prev))}</button>
         </div>
       </div>`;
     setCtx(t(UI.glossaryTitle));
@@ -743,7 +624,7 @@
     input.value = S.gfilter;
     input.addEventListener('input', () => { S.gfilter = input.value; draw(); });
     draw();
-    $('#homeLink').addEventListener('click', renderHome);
+    $('#homeLink').addEventListener('click', () => (back ? openSession(back.sid, back.step) : renderWho()));
   }
 
   /* ---------------- SESSION ---------------- */
@@ -824,6 +705,11 @@
       check = `<label class="check"><input type="checkbox" id="checkBox" ${checked ? 'checked' : ''}><span>${esc(t(st.check))}</span></label>`;
     }
 
+    let needs = '';
+    if (S.step === 0 && s.needs) {
+      needs = `<div class="needs-box"><span class="mono-label">${esc(t(UI.needs))}</span><ul class="plain-list">${t(s.needs).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    }
+
     app.innerHTML = `
       <div class="view">
         <div class="step-head">
@@ -831,6 +717,7 @@
           <h1 class="step-title">${esc(t(st.t))}</h1>
         </div>
         <div class="step-body">${body}</div>
+        ${needs}
         ${collapseHint}
         <div class="hint" id="offTrack" role="status" hidden>
           <p id="offTrackText"></p>
@@ -841,9 +728,6 @@
         <div class="nav-row">
           <button class="text-link" id="prevBtn">${I.arrowL} ${esc(t(UI.prev))}</button>
           <button class="btn-primary" id="nextBtn" ${nextDisabled ? 'disabled' : ''}>${esc(isLast ? t(UI.finish) : t(UI.next))} ${I.arrowR}</button>
-        </div>
-        <div class="sub-nav">
-          <button class="text-link" id="stepsLink">${esc(fill(UI.viewSteps, { n: total }))}</button>
         </div>
         <details class="tip">
           <summary>${I.help} ${esc(t(UI.stuck))}</summary>
@@ -866,7 +750,10 @@
     afterRender();
 
     $('#prevBtn').addEventListener('click', () => {
-      if (S.step > 0) { S.step--; renderStep(); } else openOverview(S.sid);
+      if (S.step > 0) { S.step--; renderStep(); return; }
+      const i = sessionIndex(S.sid);
+      if (i > 0) { const p = C.sessions[i - 1]; openSession(p.id, p.steps.length - 1); }
+      else renderWho();
     });
 
     const linkBtn = $('#linkBtn');
@@ -925,13 +812,19 @@
       if (isLast) {
         if (!S.finished.includes(S.sid)) S.finished.push(S.sid);
         persist();
-        renderComplete();
+        const i = sessionIndex(S.sid);
+        const next = C.sessions[i + 1];
+        if (next) {
+          toast(fill(UI.doneTitle, { n: i + 1 }));
+          openSession(next.id, 0);
+        } else {
+          renderComplete();
+        }
       } else {
         S.step++;
         renderStep();
       }
     });
-    $('#stepsLink').addEventListener('click', renderSteps);
     $('#stuckGlossary').addEventListener('click', renderGlossary);
     if (exp) $('#stuckReopen').addEventListener('click', () => api.openInCoach(exp));
     $('#reopenBtn').addEventListener('click', () => { if (exp) api.openInCoach(exp); });
@@ -1001,7 +894,7 @@
     S.lastActive = id;
     loadLearner(id);
     persist();
-    renderHome();
+    if (!S.track) renderTradeChooser(); else resumeLesson();
   }
 
   /* ---------------- ACCOUNT NOTEBOOK ---------------- */
@@ -1048,17 +941,16 @@
       $('#acctPw').type = S.showPw ? 'text' : 'password';
       $('#acctShow').textContent = t(S.showPw ? UI.acctHide : UI.acctShow);
     });
-    $('#acctBack').addEventListener('click', () => (back ? openSession(back.sid, back.step) : renderHome()));
+    $('#acctBack').addEventListener('click', () => (back ? openSession(back.sid, back.step) : renderWho()));
   }
 
-  /* ---------------- COMPLETE ---------------- */
+  /* ---------------- COMPLETE (end of the course) ---------------- */
   function renderComplete() {
     S.view = 'complete';
     api.setTarget(null);
     setPaneVisible(true);
     const s = sessionById(S.sid);
     const n = sessionIndex(s.id) + 1;
-    const next = C.sessions[n];
     app.innerHTML = `
       <div class="view complete">
         <div class="done-mark">${I.check}</div>
@@ -1066,15 +958,12 @@
         <p class="hero-lede">${esc(t(UI.learned))}</p>
         <ul class="can-do">${t(s.outcomes).map((o) => `<li>${I.check}<span>${esc(o)}</span></li>`).join('')}</ul>
         <div class="home-actions">
-          ${next ? `<button class="btn-primary" id="nextSessionBtn">${esc(fill(UI.nextSession, { n: n + 1 }))}: ${esc(t(next.title))} ${I.arrowR}</button>` : ''}
-          <button class="text-link" id="homeBtn">${I.arrowL} ${esc(t(UI.backHome))}</button>
+          <button class="btn-primary" id="homeBtn">${I.arrowL} ${esc(t(UI.backHome))}</button>
         </div>
       </div>`;
     setCtx(sessionCtx(s.id));
     afterRender();
-    $('#homeBtn').addEventListener('click', renderHome);
-    const nb = $('#nextSessionBtn');
-    if (nb) nb.addEventListener('click', () => openOverview(next.id));
+    $('#homeBtn').addEventListener('click', renderWho);
   }
 
   /* ---------------- chrome ---------------- */
@@ -1107,10 +996,7 @@
   function applyFont() { document.documentElement.style.setProperty('--fs', S.fs); }
   function rerender() {
     applyLang();
-    if (S.view === 'home') renderHome();
-    else if (S.view === 'overview') openOverview(S.sid);
-    else if (S.view === 'steps') renderSteps();
-    else if (S.view === 'session') renderStep();
+    if (S.view === 'session') renderStep();
     else if (S.view === 'glossary') renderGlossary();
     else if (S.view === 'who') renderWho();
     else if (S.view === 'account') renderAccount();
@@ -1218,12 +1104,8 @@
     if (hash && !Object.keys(S.learners).length) S.learners = { demo: newLearner('Học viên') };
     if (hash) loadLearner(S.learners[S.lastActive] ? S.lastActive : Object.keys(S.learners)[0]);
     const m = hash.match(/^#\/session\/(s\d)(?:\/(\d+))?/);
-    const mo = hash.match(/^#\/overview\/(s\d)/);
-    const ms = hash.match(/^#\/steps\/(s\d)/);
     const mc = hash.match(/^#\/complete\/(s\d)/);
     if (hash === '#/glossary') renderGlossary();
-    else if (mo && sessionById(mo[1])) { if (!S.track) S.track = 'tailoring'; openOverview(mo[1]); }
-    else if (ms && sessionById(ms[1])) { if (!S.track) S.track = 'tailoring'; S.sid = ms[1]; renderSteps(); }
     else if (mc && sessionById(mc[1])) { if (!S.track) S.track = 'tailoring'; S.sid = mc[1]; renderComplete(); }
     else if (m && sessionById(m[1])) {
       if (!S.track) S.track = 'tailoring';

@@ -26,19 +26,23 @@ Every example and sample prompt follows the trade chosen at the start: tailoring
 
 ## How it guides
 
-- **Coach panel** docked on the right of a see-through overlay, so the learner's own work stays visible and clickable.
-- **Built-in browser** fills the rest of the screen. The coach finds the real button or field on the live page and outlines it, with a short label.
+- **One window, one straight path:** the coach panel and the built-in browser live in the same window. Picking a learner goes straight to the next unfinished step; **Next** carries on across session borders (a short toast marks each finished session) and **Back** steps to the previous one. There is no home screen, session overview or step list to choose from; the end of session 7 is the only completion screen.
+- **Coach panel** docked on the right of a see-through overlay, so the learner's own work stays visible and clickable. On desktop steps (OpenOffice, the Start menu) the browser pane is hidden in place so the desktop shows through; the next web step brings it back.
+- **Built-in browser** fills the rest of the window. The coach finds the real button or field on the live page and outlines it, with a short label.
 - **Cursor ring** so nobody loses the pointer.
 - **Stays on track:** if the learner wanders to another site, a hint offers to reopen the right page; if the connection drops, a notice says so with a retry.
-- **Stuck help** on every step, a **step list** to jump anywhere in a session, and a 39-term **computer glossary** in both languages.
+- **Stuck help** on every step and a 39-term **computer glossary** in both languages, both a click away from the menu.
+- **Light on old laptops:** the cursor ring animates only while moving, the page is checked for a highlight about once a second, and nothing runs at rest.
 - **OpenOffice on request:** sessions 2 to 4 and 7 offer to download, verify and install it.
 - **Site permissions:** pages in the built-in browser can copy to the clipboard and go full screen; only ChatGPT, DeepSeek and Gemini may use the microphone. Camera, location and notifications are always refused.
 - **Shared classroom computers:** the coach opens on **Ai đang học?** (Who is learning?). Each learner picks their name and gets their own trade, progress and account notebook. Switching to a different learner signs the previous one out of every website in the built-in browser (Gmail, ChatGPT, DeepSeek).
-- **Account notebook (Sổ tài khoản):** the Gmail and password steps of session 1 save the address and password under the learner's name, and the coach shows them again on request (home page, or the menu). They are stored **as plain text** in `progress.json` on that computer, by design: learners in this course forget passwords, and a lost account blocks sessions 5 and 6. Anyone using the computer can open it, so it is for the course's Google account only, never bank passwords.
+- **Account notebook (Sổ tài khoản):** the Gmail and password steps of session 1 save the address and password under the learner's name, and the coach shows them again on request (the menu, or a link inside the account steps). They are stored **as plain text** in `progress.json` on that computer, by design: learners in this course forget passwords, and a lost account blocks sessions 5 and 6. Anyone using the computer can open it, so it is for the course's Google account only, never bank passwords.
 - **English web pages:** the built-in browser asks sites for English, whatever the Windows language, so the buttons match the lessons and the slides.
 - Progress is saved on the device; the file is replaced in one step, so a power cut cannot corrupt it.
 
 ## Screenshots
+
+The pictures below were taken from version 2.3.0 and still show the earlier home, session overview and step list screens, which 2.6 has removed in favour of the straight step-by-step path.
 
 | | |
 |---|---|
@@ -61,7 +65,7 @@ Every example and sample prompt follows the trade chosen at the start: tailoring
 
 ## Download and run
 
-1. Download `TroLyHocMayTinh-2.6.0.exe` from [Releases](../../releases). It is a single portable file (about 84 MB); copy it to a USB stick if you like.
+1. Download `TroLyHocMayTinh-2.6.1.exe` from [Releases](../../releases). It is a single portable file (about 110 MB); copy it to a USB stick if you like.
 2. Double-click it. Nothing needs installing for the coach itself.
 3. The file is not code-signed, so Windows SmartScreen may warn: choose **More info**, then **Run anyway**.
 
@@ -87,7 +91,7 @@ The app is built on Electron 45, which supports 64-bit Windows 10 and Windows 11
 - On Windows 11, Smart App Control (on by default on some new PCs) can block the unsigned coach with no "Run anyway" option. Turn it off in Windows Security before class, or sign the release.
 - The websites the course uses change over time. When a button cannot be found, the coach falls back to a general marker instead of pointing at the wrong thing.
 - The automatic OpenOffice install has been verified up to the checksum: the real 143 MB installer downloads (resuming after a dropped connection) and its SHA-256 matches. The silent install now uses Apache's own unattended switches, but it has still not been run on a real machine; try it once before class.
-- Version 2.6.0 runs on Electron 45. Run `npm start` once and click through a session before building the release.
+- Version 2.6.1 runs on Electron 45. Run `npm start` once and click through a session before building the release.
 - There is no auto-update; download a new release when one appears.
 
 ## Development
@@ -102,9 +106,9 @@ npm run dist     # build the portable .exe into dist/
 |---|---|
 | `content.js` | The curriculum: 7 sessions, every step, both languages, examples per trade |
 | `glossary.js` | The bilingual computer glossary |
-| `app.js`, `styles.css`, `index.html` | The coach panel |
-| `main.js`, `preload.js` | Overlay window, built-in browser, element highlighting, installer, progress storage |
-| `browser.html`, `browser.js`, `start.html`, `start.js` | The built-in browser's bar and start page |
+| `app.js`, `styles.css`, `index.html` | The coach panel, the browser bar and the linear course flow |
+| `main.js`, `preload.js` | The single window, the embedded browser page, element highlighting, installer, progress storage |
+| `start.html`, `start.js` | The start page shown in the coach browser |
 | `DESIGN.md` | The design decisions: world, tokens, type, components, motion |
 
 To change a lesson, edit the text in `content.js`; no code changes are needed.

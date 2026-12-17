@@ -267,6 +267,8 @@ function createWindow() {
   win.loadURL(fileUrl).catch((e) => console.error('loadURL failed', e));
 
   // Cursor tracking + click-through everywhere except the coach panel and the browser pane.
+  // Polled at ~15 Hz and sent to the panel only when something changed.
+  let lastCursor = '';
   cursorTimer = setInterval(() => {
     if (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) return;
     const b = win.getBounds();
@@ -279,8 +281,11 @@ function createWindow() {
       win.setIgnoreMouseEvents(!interactive, { forward: true });
       lastIgnore = !interactive;
     }
+    const sig = x + ',' + y + ',' + inside;
+    if (sig === lastCursor) return;
+    lastCursor = sig;
     win.webContents.send('cursor', { x, y, inside });
-  }, 40);
+  }, 66);
 
   if (process.env.SHOT) {
     win.webContents.once('did-finish-load', async () => {
@@ -413,6 +418,8 @@ function highlightFn(hints) {
 
 async function runTargetPoll() {
   if (!currentTarget || !pageWc || pageWc.isDestroyed() || targetBusy) return;
+  // Nothing to outline while the browser pane is hidden (desktop steps) or the window is hidden.
+  if (!paneRect || !win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) return;
   targetBusy = true;
   try {
     const r = await pageWc.executeJavaScript('(' + highlightFn.toString() + ')(' + JSON.stringify(currentTarget) + ')', true);
@@ -435,7 +442,7 @@ function setTarget(t) {
     return;
   }
   runTargetPoll();
-  targetPoll = setInterval(runTargetPoll, 700);
+  targetPoll = setInterval(runTargetPoll, 1000);
 }
 
 /* Ctrl+Alt+H (or the toolbar button): hide/show the coach panel; the browser pane takes the whole window. */
