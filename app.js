@@ -19,7 +19,7 @@
   const S = {
     lang: 'vi', track: null, fs: 1,
     done: {}, finished: [],
-    view: 'home', sid: null, step: 0,
+    view: null, sid: null, step: 0,
     opened: {}, checked: {},
     collapsed: false, targetRect: null, gfilter: '', browserUrl: '',
     paneVisible: true, coachHidden: false,
@@ -137,6 +137,8 @@
     whoAdd: { vi: 'Bắt đầu', en: 'Start' },
     whoRemove: { vi: 'Xóa', en: 'Remove' },
     whoRemoveConfirm: { vi: 'Xóa {name} khỏi máy này? Tiến độ và sổ tài khoản của người này sẽ mất.', en: 'Remove {name} from this computer? Their progress and account notebook will be lost.' },
+    whoErr: { vi: 'Hãy gõ tên của bạn vào ô trên, rồi nhấn Bắt đầu.', en: 'Type your name in the box above, then press Start.' },
+    loadingPage: { vi: 'Đang tải trang…', en: 'Loading page…' },
     whoNoTrade: { vi: 'Chưa chọn nghề', en: 'No trade yet' },
     switchLearner: { vi: 'Đổi người học', en: 'Switch learner' },
     acctTitle: { vi: 'Sổ tài khoản', en: 'Account notebook' },
@@ -566,12 +568,12 @@
       </button></li>`).join('');
     app.innerHTML = `
       <div class="view">
-        <button class="text-link who-back" id="whoBack">${I.arrowL} ${esc(t(UI.switchLearner))}</button>
+        <button class="btn-back who-back" id="whoBack">${I.arrowL} ${esc(t(UI.switchLearner))}</button>
         <h1 class="hero-title">${esc(t(UI.chooseTrade))}</h1>
         <p class="hero-lede">${esc(t(UI.chooseTradeLede))}</p>
         <ul class="trade-list">${rows}</ul>
       </div>`;
-    setCtx(t(UI.ctxChoose));
+    setCtx([me() && me().name, t(UI.ctxChoose)].filter(Boolean).join(' · '));
     afterRender();
     $('#whoBack').addEventListener('click', renderWho);
     app.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('click', () => {
@@ -599,7 +601,7 @@
         <dl class="glossary" id="glist"></dl>
         <p class="hero-lede" id="gempty" hidden>${esc(t(UI.glossaryEmpty))}</p>
         <div class="home-actions">
-          <button class="text-link" id="homeLink">${I.arrowL} ${esc(t(UI.prev))}</button>
+          <button class="btn-back" id="homeLink">${I.arrowL} ${esc(t(UI.prev))}</button>
         </div>
       </div>`;
     setCtx(t(UI.glossaryTitle));
@@ -726,7 +728,7 @@
         ${appBlock(S.sid)}
         ${example}${link}${acct}${prompt}${tip}${check}
         <div class="nav-row">
-          <button class="text-link" id="prevBtn">${I.arrowL} ${esc(t(UI.prev))}</button>
+          <button class="text-link back-red" id="prevBtn">${I.arrowL} ${esc(t(UI.prev))}</button>
           <button class="btn-primary" id="nextBtn" ${nextDisabled ? 'disabled' : ''}>${esc(isLast ? t(UI.finish) : t(UI.next))} ${I.arrowR}</button>
         </div>
         <details class="tip">
@@ -855,12 +857,13 @@
         <h1 class="hero-title">${esc(t(UI.whoTitle))}</h1>
         <p class="hero-lede">${esc(t(UI.whoLede))}</p>
         ${ids.length ? `<ul class="trade-list">${rows}</ul>` : ''}
-        <form class="filter" id="whoForm">
+        <form class="filter" id="whoForm" novalidate>
           <label class="mono-label" for="whoName">${esc(t(UI.whoNew))}</label>
           <div class="acct-row">
-            <input id="whoName" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${esc(t(UI.whoNewPh))}" />
-            <button class="btn-primary" type="submit">${esc(t(UI.whoAdd))} ${I.arrowR}</button>
+            <input id="whoName" type="text" autocomplete="off" spellcheck="false" maxlength="40" required placeholder="${esc(t(UI.whoNewPh))}" />
+            <button class="btn-primary" id="whoAddBtn" type="submit" disabled>${esc(t(UI.whoAdd))} ${I.arrowR}</button>
           </div>
+          <p class="who-error" id="whoError" role="alert" hidden>${esc(t(UI.whoErr))}</p>
         </form>
       </div>`;
     setCtx(t(UI.brand));
@@ -874,15 +877,26 @@
       persist();
       renderWho();
     }));
+    const whoName = $('#whoName'), whoAdd = $('#whoAddBtn'), whoError = $('#whoError');
+    whoName.addEventListener('input', () => {
+      const ok = !!whoName.value.trim();
+      whoAdd.disabled = !ok;
+      if (ok) whoError.hidden = true;
+    });
+    whoName.focus();
     $('#whoForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = $('#whoName').value.trim();
-      if (!name) { $('#whoName').focus(); return; }
+      const name = whoName.value.trim();
+      if (!name) { whoError.hidden = false; whoName.focus(); return; }
+      if (picking) return;
       const id = 'l' + Date.now().toString(36);
       S.learners[id] = newLearner(name);
-      pickLearner(id);
+      picking = true;
+      Promise.resolve(pickLearner(id)).finally(() => { picking = false; });
     });
   }
+
+  let picking = false;
 
   async function pickLearner(id) {
     // Someone else used the coach browser last: sign them out of Gmail, ChatGPT and DeepSeek
@@ -923,7 +937,7 @@
         <p class="acct-saved" id="acctSaved" hidden>${I.check} ${esc(t(UI.acctSaved))}</p>
         <p class="hero-lede">${esc(t(UI.acctNote))}</p>
         <div class="home-actions">
-          <button class="text-link" id="acctBack">${I.arrowL} ${esc(back ? t(UI.prev) : t(UI.backHome))}</button>
+          <button class="btn-back" id="acctBack">${I.arrowL} ${esc(back ? t(UI.prev) : t(UI.backHome))}</button>
         </div>
       </div>`;
     setCtx(l.name);
@@ -958,7 +972,7 @@
         <p class="hero-lede">${esc(t(UI.learned))}</p>
         <ul class="can-do">${t(s.outcomes).map((o) => `<li>${I.check}<span>${esc(o)}</span></li>`).join('')}</ul>
         <div class="home-actions">
-          <button class="btn-primary" id="homeBtn">${I.arrowL} ${esc(t(UI.backHome))}</button>
+          <button class="btn-back" id="homeBtn">${I.arrowL} ${esc(t(UI.backHome))}</button>
         </div>
       </div>`;
     setCtx(sessionCtx(s.id));
@@ -991,6 +1005,7 @@
     $('#coachBtn').textContent = t(S.coachHidden ? UI.tbShowCoach : UI.tbHideCoach);
     $('#tbQ').setAttribute('aria-label', t(UI.tbSearch));
     $('#tbQ').placeholder = t(UI.tbSearchPh);
+    $('#pageLoadText').textContent = t(UI.loadingPage);
     api.setLang(S.lang);
   }
   function applyFont() { document.documentElement.style.setProperty('--fs', S.fs); }
@@ -1000,7 +1015,7 @@
     else if (S.view === 'glossary') renderGlossary();
     else if (S.view === 'who') renderWho();
     else if (S.view === 'account') renderAccount();
-    else renderComplete();
+    else if (S.view === 'complete') renderComplete();
   }
 
   menuBtn.innerHTML = I.more;
@@ -1060,6 +1075,11 @@
   pageEl.addEventListener('did-navigate-in-page', syncNav);
   pageEl.addEventListener('did-finish-load', () => { syncNav(); if (noticeKind === 'net') hideNotice(); });
   pageEl.addEventListener('did-fail-load', (e) => { if (e.isMainFrame && e.errorCode !== -3) showNotice(navigator.onLine ? 'net' : 'offline'); });
+  pageEl.addEventListener('did-start-loading', () => {
+    $('#pageLoadText').textContent = t(UI.loadingPage);
+    $('#pageLoad').hidden = false;
+  });
+  pageEl.addEventListener('did-stop-loading', () => { $('#pageLoad').hidden = true; });
   let quitArmed = false;
   let quitTimer = null;
   $('#quitItem').addEventListener('click', () => {
@@ -1071,7 +1091,8 @@
 
   /* ---------------- boot ---------------- */
   async function boot() {
-    const saved = await api.loadProgress();
+    let saved = null;
+    try { saved = await api.loadProgress(); } catch (_) { saved = null; }
     if (saved) {
       S.lang = saved.lang === 'en' ? 'en' : 'vi';
       S.fs = saved.fs || 1;
@@ -1114,6 +1135,8 @@
       // The computer is shared: always ask who is learning before anything else.
       renderWho();
     }
+    const bootEl = $('#boot');
+    if (bootEl) bootEl.hidden = true;
     reportRect();
   }
   boot();

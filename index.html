@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p class="boot-title">Đang mở trợ lý… &nbsp;·&nbsp; Starting the coach…</p>
+    <p class="boot-sub">Máy tính chậm có thể mất vài giây &nbsp;·&nbsp; A slow computer can take a few seconds</p>
+  </div>
   <div id="halo" aria-hidden="true"></div>
   <div id="beacon" aria-hidden="true">
     <span class="beacon-ring"></span>
@@ -28,6 +33,10 @@
       <button class="tb outlined" id="coachBtn">Ẩn trợ lý</button>
     </header>
     <webview id="page" class="page"></webview>
+    <div id="pageLoad" class="page-load" role="status" aria-live="polite" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="pageLoadText"></span>
+    </div>
   </section>
 
   <aside id="panel">
