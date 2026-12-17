@@ -3,9 +3,8 @@
   const C = window.COACH_CONTENT;
   const G = window.COACH_GLOSSARY || [];
   const api = window.coach || {
-    minimize() {}, close() {}, hide() {}, setPanelRect() {}, nav() {}, setTarget() {}, setLang() {}, ready() {},
-    onCursor() {}, onShotBg() {}, onTargetRect() {}, onDownload() {}, onBrowserHidden() {},
-    onBrowserUrl() {}, onNetError() {}, onNetOk() {}, onCoachState() {},
+    close() {}, setPanelRect() {}, setPaneRect() {}, setTarget() {}, setLang() {},
+    onCursor() {}, onToggleCoach() {}, onShotClean() {}, onTargetRect() {}, onDownload() {},
     openInCoach: async (u) => { window.open(u, '_blank'); return true; },
     checkApp: async () => false,
     installApp: async () => true,
@@ -23,6 +22,7 @@
     view: 'home', sid: null, step: 0,
     opened: {}, checked: {},
     collapsed: false, targetRect: null, gfilter: '', browserUrl: '',
+    paneVisible: true, coachHidden: false,
     app: { openoffice: { installed: null, state: '', percent: 0, reason: '', justInstalled: false } },
     appDismissed: false,
     /* Learners who share this computer. Each keeps their own trade, progress and account
@@ -98,7 +98,16 @@
     miniExpand: { vi: 'Mở lại bảng hướng dẫn', en: 'Expand the coach panel' },
     downloaded: { vi: 'Đã tải xong', en: 'Downloaded' },
     inDownloads: { vi: 'trong thư mục Downloads', en: 'in your Downloads folder' },
-    browserHidden: { vi: 'Đã thu nhỏ trình duyệt xuống thanh tác vụ', en: 'Browser minimized to the taskbar' },
+    browserHidden: { vi: 'Đã ẩn trình duyệt cho bước làm trên máy tính', en: 'Browser hidden for this desktop step' },
+    tbBack: { vi: 'Quay lại', en: 'Back' },
+    tbFwd: { vi: 'Đi tới', en: 'Forward' },
+    tbReload: { vi: 'Tải lại trang', en: 'Reload page' },
+    tbHome: { vi: 'Trang chủ', en: 'Home' },
+    tbExt: { vi: 'Mở bằng trình duyệt khác', en: 'Open in another browser' },
+    tbHideCoach: { vi: 'Ẩn trợ lý', en: 'Hide coach' },
+    tbShowCoach: { vi: 'Hiện trợ lý', en: 'Show coach' },
+    tbSearch: { vi: 'Tìm kiếm hoặc địa chỉ web', en: 'Search or web address' },
+    tbSearchPh: { vi: 'Tìm kiếm hoặc gõ địa chỉ web, ví dụ openoffice.org…', en: 'Search or type a web address, for example openoffice.org…' },
     reopenPage: { vi: 'Mở lại trang của bước này', en: 'Reopen this step’s page' },
     offTrack: { vi: 'Bạn đang ở trang khác. Bước này cần trang {host}.', en: 'You are on a different site. This step needs {host}.' },
     netError: { vi: 'Không tải được trang. Kiểm tra mạng rồi thử lại.', en: 'The page did not load. Check the connection, then try again.' },
@@ -226,6 +235,9 @@
   const $ = (sel) => document.querySelector(sel);
   const app = $('#app');
   const panel = $('#panel');
+  const pane = $('#pane');
+  const pageEl = $('#page');
+  const startPageUrl = (lang) => new URL('start.html?lang=' + (lang === 'en' ? 'en' : 'vi'), location.href.split('#')[0].split('?')[0]).href;
   const t = (obj) => obj[S.lang] || obj.vi;
   const fill = (obj, vars) => t(obj).replace(/\{(\w+)\}/g, (_m, k) => vars[k]);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -306,8 +318,6 @@
     el.hidden = !off;
     if (off) $('#offTrackText').textContent = fill(UI.offTrack, { host: siteOf(exp) });
   }
-  api.onBrowserUrl((url) => { S.browserUrl = url || ''; updateOffTrack(); });
-
   /* ---------- connection notice ---------- */
   let noticeKind = '';
   function showNotice(kind) {
@@ -321,13 +331,11 @@
     noticeKind = '';
     $('#notice').hidden = true;
   }
-  api.onNetError(() => showNotice(navigator.onLine ? 'net' : 'offline'));
-  api.onNetOk(() => { if (noticeKind === 'net') hideNotice(); });
   addEventListener('offline', () => showNotice('offline'));
   addEventListener('online', () => { if (noticeKind === 'offline') hideNotice(); });
   $('#noticeBtn').addEventListener('click', () => {
     if (noticeKind === 'offline') { if (navigator.onLine) hideNotice(); return; }
-    api.nav('reload');
+    pageEl.reload();
   });
 
   /* ---------- apps the lessons need ---------- */
@@ -445,18 +453,41 @@
   }
   addEventListener('resize', showBeacon);
   api.onTargetRect((r) => { S.targetRect = r; showBeacon(); });
-  if (api.onBrowserHidden) api.onBrowserHidden(() => toast(t(UI.browserHidden)));
   api.onDownload((d) => {
     if (d.state === 'completed') toast(`${t(UI.downloaded)}: ${d.name} (${t(UI.inDownloads)})`);
   });
 
-  /* ---------- panel geometry, menu, collapse ---------- */
-  function reportRect() {
-    const r = panel.getBoundingClientRect();
-    api.setPanelRect({ x: r.left, y: r.top, w: r.width, h: r.height });
+  /* ---------- panel and pane geometry: cursor ring + click-through ---------- */
+  function rectOf(el) { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+  function sendRects() {
+    api.setPanelRect(S.coachHidden ? null : rectOf(panel));
+    api.setPaneRect(S.paneVisible ? rectOf(pane) : null);
   }
-  new ResizeObserver(reportRect).observe(panel);
-  addEventListener('resize', reportRect);
+  function reportRect() { sendRects(); }
+  new ResizeObserver(sendRects).observe(panel);
+  new ResizeObserver(sendRects).observe(pane);
+  addEventListener('resize', sendRects);
+
+  /* The browser pane lives in the same window as the coach. Desktop steps hide it in place so
+     the desktop shows through; nothing is minimized or sent to the taskbar. */
+  function setPaneVisible(v) {
+    v = !!v;
+    if (S.paneVisible === v) return;
+    S.paneVisible = v;
+    document.body.classList.toggle('pane-hidden', !v);
+    if (!v) toast(t(UI.browserHidden));
+    sendRects();
+  }
+  /* Hide the coach panel: the browser pane takes the whole window. Ctrl+Alt+H or the toolbar button brings it back. */
+  function setCoachHidden(v) {
+    v = !!v;
+    S.coachHidden = v;
+    document.body.classList.toggle('coach-hidden', v);
+    $('#coachBtn').textContent = t(v ? UI.tbShowCoach : UI.tbHideCoach);
+    setMenu(false);
+    sendRects();
+  }
+  api.onToggleCoach(() => setCoachHidden(!S.coachHidden));
 
   const menu = $('#menu');
   const menuBtn = $('#menuBtn');
@@ -513,6 +544,7 @@
   function renderHome() {
     S.view = 'home';
     api.setTarget(null);
+    setPaneVisible(true);
     if (!me()) return renderWho();
     if (!S.track) return renderTradeChooser();
 
@@ -535,6 +567,7 @@
     const n = sessionIndex(cur.id) + 1;
     app.innerHTML = `
       <div class="view">
+        <button class="text-link who-back" id="whoBack">${I.arrowL} ${esc(t(UI.switchLearner))}</button>
         <div class="hero-num"><span class="num">${n}</span><span class="num-unit">/ ${C.sessions.length}</span></div>
         <p class="hero-sentence">${esc(t(cur.sub))}</p>
         <ol class="path">${stops}</ol>
@@ -556,6 +589,7 @@
     afterRender();
 
     app.querySelectorAll('[data-session]').forEach((b) => b.addEventListener('click', () => openOverview(b.dataset.session)));
+    $('#whoBack').addEventListener('click', renderWho);
     $('#goBtn').addEventListener('click', () => openOverview(allDone ? C.sessions[0].id : cur.id));
     $('#restartBtn').addEventListener('click', () => openSession(C.sessions[0].id, 0));
     $('#acctBtn').addEventListener('click', renderAccount);
@@ -571,6 +605,7 @@
   }
 
   function renderTradeChooser() {
+    setPaneVisible(true);
     const rows = C.tracks.map((tr) => `
       <li><button class="trade" data-track="${tr.id}">
         <span class="trade-name">${esc(t(tr))}</span>
@@ -578,12 +613,14 @@
       </button></li>`).join('');
     app.innerHTML = `
       <div class="view">
+        <button class="text-link who-back" id="whoBack">${I.arrowL} ${esc(t(UI.switchLearner))}</button>
         <h1 class="hero-title">${esc(t(UI.chooseTrade))}</h1>
         <p class="hero-lede">${esc(t(UI.chooseTradeLede))}</p>
         <ul class="trade-list">${rows}</ul>
       </div>`;
     setCtx(t(UI.ctxChoose));
     afterRender();
+    $('#whoBack').addEventListener('click', renderWho);
     app.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('click', () => {
       S.track = b.dataset.track;
       persist();
@@ -596,6 +633,7 @@
     S.view = 'overview';
     S.sid = sid;
     api.setTarget(null);
+    setPaneVisible(true);
     const s = sessionById(sid);
     const n = sessionIndex(sid) + 1;
     const dc = doneCount(sid);
@@ -636,6 +674,7 @@
   function renderSteps() {
     S.view = 'steps';
     api.setTarget(null);
+    setPaneVisible(true);
     const s = sessionById(S.sid);
     const n = sessionIndex(s.id) + 1;
     const rows = s.steps.map((st, i) => {
@@ -666,6 +705,7 @@
   function renderGlossary() {
     S.view = 'glossary';
     api.setTarget(null);
+    setPaneVisible(true);
     app.innerHTML = `
       <div class="view">
         <h1 class="hero-title">${esc(t(UI.glossaryTitle))}</h1>
@@ -822,7 +862,7 @@
     const tgt = TARGET_MAP[key];
     S.targetRect = null;
     api.setTarget(tgt ? { ...tgt, key } : null);
-    if (isDesktopStep(S.sid, S.step)) api.nav('hide');
+    setPaneVisible(!isDesktopStep(S.sid, S.step));
     afterRender();
 
     $('#prevBtn').addEventListener('click', () => {
@@ -834,6 +874,7 @@
       linkBtn.addEventListener('click', async () => {
         const ok = await api.openInCoach(st.link.url);
         if (!ok) { $('#linkError').hidden = false; return; }
+        setPaneVisible(true);
         S.opened[key] = true;
         linkBtn.innerHTML = `${I.check} <span>${esc(t(UI.openedLink))}</span>`;
       });
@@ -902,6 +943,7 @@
   function renderWho() {
     S.view = 'who';
     api.setTarget(null);
+    setPaneVisible(true);
     if (S.collapsed) setCollapsed(false);
     const ids = Object.keys(S.learners);
     const rows = ids.map((id) => {
@@ -952,7 +994,10 @@
   async function pickLearner(id) {
     // Someone else used the coach browser last: sign them out of Gmail, ChatGPT and DeepSeek
     // so the new learner does not land in the previous learner's accounts.
-    if (S.lastActive && S.lastActive !== id) await api.signOutWeb();
+    if (S.lastActive && S.lastActive !== id) {
+      await api.signOutWeb();
+      pageLoad(startPageUrl(S.lang));
+    }
     S.lastActive = id;
     loadLearner(id);
     persist();
@@ -966,6 +1011,7 @@
     const back = S.view === 'session' ? { sid: S.sid, step: S.step } : null;
     S.view = 'account';
     api.setTarget(null);
+    setPaneVisible(true);
     app.innerHTML = `
       <div class="view">
         <h1 class="hero-title">${esc(t(UI.acctTitle))}</h1>
@@ -1009,6 +1055,7 @@
   function renderComplete() {
     S.view = 'complete';
     api.setTarget(null);
+    setPaneVisible(true);
     const s = sessionById(S.sid);
     const n = sessionIndex(s.id) + 1;
     const next = C.sessions[n];
@@ -1047,6 +1094,14 @@
     quitArmed = false;
     if (noticeKind) showNotice(noticeKind);
     $('#miniExpand').setAttribute('aria-label', t(UI.miniExpand));
+    $('#tbBack').setAttribute('aria-label', t(UI.tbBack));
+    $('#tbFwd').setAttribute('aria-label', t(UI.tbFwd));
+    $('#tbReload').setAttribute('aria-label', t(UI.tbReload));
+    $('#tbHome').textContent = t(UI.tbHome);
+    $('#tbExt').textContent = t(UI.tbExt);
+    $('#coachBtn').textContent = t(S.coachHidden ? UI.tbShowCoach : UI.tbHideCoach);
+    $('#tbQ').setAttribute('aria-label', t(UI.tbSearch));
+    $('#tbQ').placeholder = t(UI.tbSearchPh);
     api.setLang(S.lang);
   }
   function applyFont() { document.documentElement.style.setProperty('--fs', S.fs); }
@@ -1083,7 +1138,42 @@
   $('#glossaryItem').addEventListener('click', () => { setMenu(false); renderGlossary(); });
   $('#acctItem').addEventListener('click', () => { setMenu(false); renderAccount(); });
   $('#switchItem').addEventListener('click', () => { setMenu(false); renderWho(); });
-  $('#hideItem').addEventListener('click', () => { setMenu(false); api.hide(); });
+  $('#hideItem').addEventListener('click', () => { setMenu(false); setCoachHidden(true); });
+
+  /* ---------------- browser pane: toolbar + <webview> in the same page ---------------- */
+  const pageLoad = (url) => { try { pageEl.loadURL(url); } catch (_) { /* webview not attached yet */ } };
+  function syncNav() {
+    try {
+      $('#tbBack').disabled = !pageEl.canGoBack();
+      $('#tbFwd').disabled = !pageEl.canGoForward();
+    } catch (_) { /* webview not attached yet */ }
+    let u = '';
+    try { u = pageEl.getURL() || ''; } catch (_) { /* not attached */ }
+    const q = $('#tbQ');
+    if (document.activeElement !== q) q.value = u.startsWith('https://') ? u : '';
+    S.browserUrl = u;
+    updateOffTrack();
+  }
+  $('#tbBack').addEventListener('click', () => pageEl.goBack());
+  $('#tbFwd').addEventListener('click', () => pageEl.goForward());
+  $('#tbReload').addEventListener('click', () => pageEl.reload());
+  $('#tbHome').addEventListener('click', () => pageLoad(startPageUrl(S.lang)));
+  $('#tbExt').addEventListener('click', () => {
+    const u = pageEl.getURL();
+    if (u && u.startsWith('https://')) api.openExternal(u);
+  });
+  $('#coachBtn').addEventListener('click', () => setCoachHidden(!S.coachHidden));
+  $('#tbSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('#tbQ').value.trim();
+    if (!v) return;
+    if (/^https:\/\//i.test(v)) pageLoad(v);
+    else pageLoad('https://www.google.com/search?q=' + encodeURIComponent(v));
+  });
+  pageEl.addEventListener('did-navigate', syncNav);
+  pageEl.addEventListener('did-navigate-in-page', syncNav);
+  pageEl.addEventListener('did-finish-load', () => { syncNav(); if (noticeKind === 'net') hideNotice(); });
+  pageEl.addEventListener('did-fail-load', (e) => { if (e.isMainFrame && e.errorCode !== -3) showNotice(navigator.onLine ? 'net' : 'offline'); });
   let quitArmed = false;
   let quitTimer = null;
   $('#quitItem').addEventListener('click', () => {
@@ -1109,9 +1199,9 @@
         S.lastActive = 'l1';
       }
     }
+    pageEl.src = startPageUrl(S.lang);
     applyLang();
     applyFont();
-    api.ready(S.lang);
     api.sysInfo().then((info) => { S.win11 = !!(info && info.win11); showBeacon(); }).catch(() => {});
     api.checkApp('openoffice').then((v) => {
       S.app.openoffice.installed = !!v;
@@ -1119,35 +1209,7 @@
     });
 
     if (location.search.includes('shot=1')) {
-      let gotBg = false;
-      api.onShotBg((payload) => {
-        gotBg = true;
-        if (typeof payload === 'string') {
-          document.body.style.backgroundImage = `url("${payload}")`;
-          document.body.classList.add('shot-desktop');
-          return;
-        }
-        const bd = document.createElement('div');
-        bd.id = 'shotBackdrop';
-        const layer = (src, r, h) => {
-          const box = document.createElement('div');
-          box.className = 'shot-layer';
-          box.style.left = r.x + 'px';
-          box.style.top = r.y + 'px';
-          box.style.width = r.w + 'px';
-          box.style.height = (h || r.h) + 'px';
-          const img = document.createElement('img');
-          img.src = src;
-          img.alt = '';
-          box.appendChild(img);
-          bd.appendChild(box);
-        };
-        if (payload.toolbar) layer(payload.toolbar, payload.rect, 56);
-        if (payload.page) layer(payload.page, payload.pageRect);
-        document.body.appendChild(bd);
-        document.body.classList.add('shot-clean');
-      });
-      setTimeout(() => { if (!gotBg) document.body.classList.add('shot-opaque'); }, 1500);
+      if (api.onShotClean) api.onShotClean(() => document.body.classList.add('shot-clean'));
       cursorSeen = true;
       if (location.search.includes('collapse=1')) setCollapsed(true);
     }

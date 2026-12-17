@@ -15,6 +15,21 @@
     <span class="beacon-label" id="beaconLabel"></span>
   </div>
 
+  <section id="pane" aria-label="Trình duyệt của trợ lý">
+    <header class="tb-bar">
+      <button class="tb" id="tbBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="tb" id="tbFwd" aria-label="Đi tới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <button class="tb" id="tbReload" aria-label="Tải lại trang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="tb" id="tbHome">Trang chủ</button>
+      <form id="tbSearchForm">
+        <input id="tbQ" type="text" autocomplete="off" spellcheck="false" />
+      </form>
+      <button class="tb outlined" id="tbExt">Mở bằng trình duyệt khác</button>
+      <button class="tb outlined" id="coachBtn">Ẩn trợ lý</button>
+    </header>
+    <webview id="page" class="page"></webview>
+  </section>
+
   <aside id="panel">
     <header class="ctx">
       <span class="ctx-line" id="ctxLine"></span>

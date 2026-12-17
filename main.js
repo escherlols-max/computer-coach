@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, screen, globalShortcut, desktopCapturer, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, screen, globalShortcut, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -17,12 +17,15 @@ const isWin11 = () => process.platform === 'win32' && Number(String(os.release()
 
 const progressPath = () => path.join(app.getPath('userData'), 'progress.json');
 const startUrl = 'file:///' + path.join(__dirname, 'start.html').replace(/\\/g, '/');
-const isStartPage = (url) => String(url).startsWith('file:///') && String(url).endsWith('/start.html');
+const startPageUrl = (lang) => startUrl + '?lang=' + (lang === 'en' ? 'en' : 'vi');
+// The start page is loaded with ?lang=..., so match on the path, not the whole string.
+const isStartPage = (url) => {
+  try { const u = new URL(String(url)); return u.protocol === 'file:' && /\/start\.html$/i.test(u.pathname); } catch (_) { return false; }
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isHttps = (url) => { try { return new URL(url).protocol === 'https:'; } catch (_) { return false; } };
 
 const TOOLBAR_H = 56;
-const PANEL_W = 452 + 14 + 14;
 
 /* Apps the lessons need. The installer runs only after its SHA-256 matches the checksum Apache publishes. */
 const APPS = {
@@ -220,10 +223,10 @@ async function installApp(id, dryRun) {
   }
 }
 
-let win = null;       // transparent overlay (coach panel + halo + beacon)
-let bwin = null;      // coach browser window (toolbar)
-let bview = null;     // page view inside the browser window
-let panelRect = null;
+let win = null;       // the single app window: browser pane + coach panel + halo/beacon
+let pageWc = null;    // webContents of the <webview> page inside that window
+let panelRect = null; // coach panel bounds inside the window (null when the coach is hidden)
+let paneRect = null;  // browser pane bounds inside the window (null when the pane is hidden)
 let lastIgnore = null;
 let cursorTimer = null;
 let targetPoll = null;
@@ -244,17 +247,16 @@ function createWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true
+      contextIsolation: true,
+      webviewTag: true
     }
   });
 
   win.setAlwaysOnTop(true, 'screen-saver');
   win.once('ready-to-show', () => win.show());
-  // Closing the coach (Alt+F4, or "Close window" on the taskbar) quits the whole app,
-  // so the browser window cannot be left behind holding the single-instance lock.
+  // Closing the window (Alt+F4, or "Close window" on the taskbar) quits the whole app.
   win.on('closed', () => {
     win = null;
-    if (bwin && !bwin.isDestroyed()) bwin.destroy();
     app.quit();
   });
 
@@ -264,16 +266,18 @@ function createWindow() {
     + (hash ? '#' + hash : '');
   win.loadURL(fileUrl).catch((e) => console.error('loadURL failed', e));
 
-  // Cursor tracking + click-through everywhere except the coach panel.
+  // Cursor tracking + click-through everywhere except the coach panel and the browser pane.
   cursorTimer = setInterval(() => {
     if (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) return;
+    const b = win.getBounds();
     const p = screen.getCursorScreenPoint();
     const x = p.x - b.x, y = p.y - b.y;
-    const inside = !!panelRect && x >= panelRect.x && x <= panelRect.x + panelRect.w && y >= panelRect.y && y <= panelRect.y + panelRect.h;
-    const ignore = !inside;
-    if (ignore !== lastIgnore) {
-      win.setIgnoreMouseEvents(ignore, { forward: true });
-      lastIgnore = ignore;
+    const inR = (r) => !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const inside = inR(panelRect);
+    const interactive = inside || inR(paneRect);
+    if (!interactive !== lastIgnore) {
+      win.setIgnoreMouseEvents(!interactive, { forward: true });
+      lastIgnore = !interactive;
     }
     win.webContents.send('cursor', { x, y, inside });
   }, 40);
@@ -288,33 +292,9 @@ function createWindow() {
         }
         await sleep(Number(process.env.SHOT_DELAY || 1200));
         if (process.env.SHOT_CLEAN) {
-          let payload = { toolbar: null, page: null };
-          const captureBrowser = async () => {
-            const cb = bwin.getContentBounds();
-            const vb = bview.getBounds();
-            const ob = win.getBounds();
-            const tb = await bwin.webContents.capturePage();
-            const pg = await bview.webContents.capturePage();
-            return {
-              toolbar: tb.toDataURL(),
-              page: pg.toDataURL(),
-              rect: { x: cb.x - ob.x, y: cb.y - ob.y, w: cb.width, h: cb.height },
-              pageRect: { x: cb.x + vb.x - ob.x, y: cb.y + vb.y - ob.y, w: vb.width, h: vb.height }
-            };
-          };
-          if (bview && !bwin.isMinimized()) {
-            for (let i = 0; i < 6; i++) {
-              try { payload = await captureBrowser(); break; } catch (_) { await sleep(500); }
-            }
-          }
-          win.webContents.send('shot-bg', payload);
-        } else if (process.env.SHOT_BG) {
-          win.hide();
-          const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: b.width, height: b.height } });
-          if (sources[0]) win.webContents.send('shot-bg', sources[0].thumbnail.toDataURL());
-          win.show();
+          win.webContents.send('shot-clean');
+          await sleep(500);
         }
-        await sleep(900);
         const img = await win.webContents.capturePage();
         fs.writeFileSync(process.env.SHOT_OUT || 'shot.png', img.toPNG());
       } catch (e) { console.error('shot failed', e); }
@@ -323,74 +303,19 @@ function createWindow() {
   }
 }
 
-/* ---------------- coach browser ---------------- */
-function layoutBrowser() {
-  if (!bwin || !bview) return;
-  const [w, h] = bwin.getContentSize();
-  bview.setBounds({ x: 0, y: TOOLBAR_H, width: w, height: Math.max(0, h - TOOLBAR_H) });
-}
-
-function sendNavState() {
-  if (!bwin || !bview) return;
-  const wc = bview.webContents;
-  bwin.webContents.send('browser:state', {
-    url: wc.getURL(),
-    title: wc.getTitle(),
-    canBack: wc.navigationHistory.canGoBack(),
-    canForward: wc.navigationHistory.canGoForward()
-  });
-}
-
-function createBrowserWindow() {
-  const b = screen.getPrimaryDisplay().workArea;
-  bwin = new BrowserWindow({
-    x: b.x, y: b.y,
-    width: Math.max(640, b.width - PANEL_W), height: b.height,
-    frame: false,
-    title: 'Trình duyệt của Trợ lý',
-    backgroundColor: '#ffffff',
-    show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
-  });
-  bview = new WebContentsView({ webPreferences: { contextIsolation: true, sandbox: true } });
-  bwin.contentView.addChildView(bview);
-  layoutBrowser();
-  bwin.on('resize', layoutBrowser);
-  bwin.webContents.loadFile('browser.html');
-
-  const wc = bview.webContents;
+/* ---------------- coach browser (a <webview> inside the single window) ---------------- */
+function setupGuest(wc) {
+  pageWc = wc;
   wc.setWindowOpenHandler(({ url }) => {
     if (isHttps(url) || isStartPage(url)) wc.loadURL(url).catch(() => {});
     return { action: 'deny' };
   });
   wc.on('will-navigate', (e, url) => { if (!isHttps(url) && !isStartPage(url)) e.preventDefault(); });
-  let loadFailed = false;
-  const pushUrl = () => { if (win && !win.isDestroyed()) win.webContents.send('browser:url', wc.getURL()); };
-  wc.on('did-navigate', () => { sendNavState(); pushUrl(); });
-  wc.on('did-navigate-in-page', () => { sendNavState(); pushUrl(); });
-  wc.on('did-finish-load', () => {
-    sendNavState();
-    pushUrl();
-    const ok = !loadFailed;
-    loadFailed = false;
-    if (ok && win && !win.isDestroyed()) win.webContents.send('net-ok');
-  });
-  wc.on('did-fail-load', (_e, errorCode, _desc, _url, isMainFrame) => {
-    if (isMainFrame && errorCode !== -3 && win && !win.isDestroyed()) {
-      loadFailed = true;
-      win.webContents.send('net-error');
-    }
-  });
-
-  bwin.on('close', (e) => { e.preventDefault(); bwin.minimize(); });
 }
 
 function openInCoach(url) {
-  if (!isHttps(url)) return false;
-  if (!bwin) createBrowserWindow();
-  if (!bwin.isVisible() || bwin.isMinimized()) bwin.show();
-  bview.webContents.loadURL(url).catch(() => {});
-  sendNavState();
+  if (!isHttps(url) || !pageWc || pageWc.isDestroyed()) return false;
+  pageWc.loadURL(url).catch(() => {});
   return true;
 }
 
@@ -487,20 +412,14 @@ function highlightFn(hints) {
 }
 
 async function runTargetPoll() {
-  if (!currentTarget || !bview || !bwin || targetBusy) return;
+  if (!currentTarget || !pageWc || pageWc.isDestroyed() || targetBusy) return;
   targetBusy = true;
   try {
-    const r = await bview.webContents.executeJavaScript('(' + highlightFn.toString() + ')(' + JSON.stringify(currentTarget) + ')', true);
+    const r = await pageWc.executeJavaScript('(' + highlightFn.toString() + ')(' + JSON.stringify(currentTarget) + ')', true);
     if (!win || win.isDestroyed()) return;
     if (!r) { win.webContents.send('target-rect', null); return; }
-    const cb = bwin.getContentBounds();
-    const vb = bview.getBounds();
-    const ob = win.getBounds();
-    win.webContents.send('target-rect', {
-      x: cb.x + vb.x + r.x - ob.x,
-      y: cb.y + vb.y + r.y - ob.y,
-      w: r.w, h: r.h
-    });
+    // The page sits at the left edge of the window, below the 56px toolbar.
+    win.webContents.send('target-rect', { x: r.x, y: r.y + TOOLBAR_H, w: r.w, h: r.h });
   } catch (_) { /* page not ready or navigating */ }
   finally { targetBusy = false; }
 }
@@ -509,8 +428,8 @@ function setTarget(t) {
   currentTarget = t;
   if (targetPoll) { clearInterval(targetPoll); targetPoll = null; }
   if (!t) {
-    if (bview && !bview.webContents.isDestroyed()) {
-      bview.webContents.executeJavaScript('(' + highlightFn.toString() + ')(null)', true).catch(() => {});
+    if (pageWc && !pageWc.isDestroyed()) {
+      pageWc.executeJavaScript('(' + highlightFn.toString() + ')(null)', true).catch(() => {});
     }
     if (win && !win.isDestroyed()) win.webContents.send('target-rect', null);
     return;
@@ -519,11 +438,9 @@ function setTarget(t) {
   targetPoll = setInterval(runTargetPoll, 700);
 }
 
-function toggleVisible() {
-  if (!win || win.isDestroyed()) return;
-  if (win.isVisible() && !win.isMinimized()) win.hide();
-  else { win.show(); win.focus(); }
-  if (bwin && !bwin.isDestroyed()) bwin.webContents.send('coach-state', win.isVisible() && !win.isMinimized());
+/* Ctrl+Alt+H (or the toolbar button): hide/show the coach panel; the browser pane takes the whole window. */
+function toggleCoach() {
+  if (win && !win.isDestroyed()) win.webContents.send('toggle-coach');
 }
 
 const gotLock = process.env.SHOT ? true : app.requestSingleInstanceLock();
@@ -535,21 +452,17 @@ if (!gotLock) {
   app.whenReady().then(() => {
     ipcMain.on('win:minimize', () => win && !win.isDestroyed() && win.minimize());
     ipcMain.on('win:hide', () => win && !win.isDestroyed() && win.hide());
-    ipcMain.on('win:close', () => { if (bwin && !bwin.isDestroyed()) bwin.destroy(); if (win && !win.isDestroyed()) win.close(); });
-    ipcMain.on('panel-rect', (_e, r) => { panelRect = r; });
+    ipcMain.on('win:close', () => { if (win && !win.isDestroyed()) win.close(); });
+    ipcMain.on('panel-rect', (_e, r) => { panelRect = r || null; });
+    ipcMain.on('pane-rect', (_e, r) => { paneRect = r || null; });
     ipcMain.on('coach:target', (_e, t) => setTarget(t));
     ipcMain.on('coach:lang', (_e, lang) => {
       const l = lang === 'en' ? 'en' : 'vi';
-      if (bwin && !bwin.isDestroyed()) bwin.webContents.send('lang', l);
-      if (bview && !bview.webContents.isDestroyed() && isStartPage(bview.webContents.getURL())) {
-        bview.webContents.loadURL(startUrl + '?lang=' + l).catch(() => {});
+      // The panel, the toolbar and the start page all read the same language: reload the start
+      // page in the new language when it is the page on screen.
+      if (pageWc && !pageWc.isDestroyed() && isStartPage(pageWc.getURL())) {
+        pageWc.loadURL(startPageUrl(l)).catch(() => {});
       }
-    });
-    ipcMain.on('coach:ready', (_e, lang) => {
-      if (bwin) return;
-      createBrowserWindow();
-      bwin.show();
-      bview.webContents.loadURL(startUrl + '?lang=' + (lang === 'en' ? 'en' : 'vi')).catch(() => {});
     });
     ipcMain.handle('coach:open', (_e, url) => openInCoach(url));
     ipcMain.handle('app:check', (_e, id) => appInstalled(id));
@@ -561,36 +474,17 @@ if (!gotLock) {
     });
     ipcMain.handle('sys:info', () => ({ win11: isWin11() }));
     /* A new learner sits down at a shared computer: sign the last learner out of every
-       website (Gmail, ChatGPT, DeepSeek) by clearing what the coach browser remembers. */
+       website (Gmail, ChatGPT, DeepSeek) by clearing what the coach browser remembers.
+       The page itself is sent back to the start page by the panel (renderer). */
     ipcMain.handle('web:sign-out', async () => {
       try {
         await session.defaultSession.clearStorageData();
         await session.defaultSession.clearCache();
       } catch (_) { return false; }
-      if (bview && !bview.webContents.isDestroyed()) {
-        try { bview.webContents.navigationHistory.clear(); } catch (_) { /* older Electron */ }
-        bview.webContents.loadURL(startUrl).catch(() => {});
+      if (pageWc && !pageWc.isDestroyed()) {
+        try { pageWc.navigationHistory.clear(); } catch (_) { /* older Electron */ }
       }
       return true;
-    });
-
-    ipcMain.on('browser:nav', (_e, { action, arg }) => {
-      if (!bwin || !bview) return;
-      const wc = bview.webContents;
-      if (action === 'back') wc.goBack();
-      else if (action === 'forward') wc.goForward();
-      else if (action === 'reload') wc.reload();
-      else if (action === 'home') wc.loadURL(startUrl).catch(() => {});
-      else if (action === 'go' && isHttps(arg)) wc.loadURL(arg).catch(() => {});
-      else if (action === 'search') wc.loadURL('https://www.google.com/search?q=' + encodeURIComponent(String(arg || ''))).catch(() => {});
-      else if (action === 'external') { const u = wc.getURL(); if (isHttps(u)) shell.openExternal(u); }
-      else if (action === 'coach') toggleVisible();
-      else if (action === 'hide') {
-        const was = bwin.isVisible() && !bwin.isMinimized();
-        bwin.minimize();
-        if (was && win && !win.isDestroyed()) win.webContents.send('browser:hidden');
-      }
-      sendNavState();
     });
 
     ipcMain.handle('open-external', (_e, url) => {
@@ -616,14 +510,16 @@ if (!gotLock) {
         item.once('done', (_ev, state) => {
           const payload = { name: item.getFilename(), state, path: item.getSavePath() };
           if (win && !win.isDestroyed()) win.webContents.send('download', payload);
-          if (bwin && !bwin.isDestroyed()) bwin.webContents.send('download', payload);
         });
       });
     });
 
+    app.on('web-contents-created', (_e, contents) => {
+      if (contents.getType() === 'webview') setupGuest(contents);
+    });
     lockPermissions(session.defaultSession);
     session.defaultSession.setUserAgent(app.userAgentFallback, PAGE_LANGS);
-    globalShortcut.register('Control+Alt+H', toggleVisible);
+    globalShortcut.register('Control+Alt+H', toggleCoach);
     createWindow();
     if (process.env.APP_DRY_RUN) {
       process.on('uncaughtException', (e) => { fs.appendFileSync(dryLog, `uncaught ${(e && e.stack) || e}\n`); app.exit(3); });
