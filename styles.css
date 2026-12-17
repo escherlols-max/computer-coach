@@ -115,6 +115,67 @@ ul, ol { list-style: none; }
   font-size: 0.875rem; font-weight: 500; line-height: 1.35;
 }
 
+/* ---------- browser pane: toolbar + page, inside the same window as the coach ---------- */
+#pane {
+  position: fixed; left: 0; top: 0;
+  width: calc(100vw - 480px); height: 100vh;
+  display: flex; flex-direction: column;
+  background: var(--ground);
+  z-index: 1;
+}
+body.pane-hidden #pane { display: none; }
+body.coach-hidden #pane { width: 100vw; }
+body.coach-hidden #panel, body.coach-hidden #halo, body.coach-hidden #beacon { display: none; }
+
+.tb-bar {
+  flex: 0 0 56px; height: 56px;
+  display: flex; align-items: center; gap: 8px; padding: 0 8px;
+  background: var(--ground); color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  overflow: hidden;
+}
+.tb {
+  height: 48px; min-width: 48px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: none; color: var(--ink); border: 1px solid transparent; border-radius: 12px;
+  font-size: 16px; font-weight: 500; cursor: pointer;
+  transition: background var(--dur-hover) var(--ease);
+}
+.tb:hover { background: var(--surface); border-color: var(--line); }
+.tb:active { transform: scale(0.97); transition: transform var(--dur-press) var(--ease); }
+.tb:disabled { opacity: 0.4; cursor: default; }
+.tb svg { width: 20px; height: 20px; }
+.tb.outlined { border-color: var(--line-strong); }
+#tbSearchForm { flex: 1; display: flex; min-width: 0; }
+#tbQ {
+  flex: 1; min-width: 0; height: 48px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+}
+#page { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; background: #fff; }
+
+/* ---------- loaders: startup and page loads (a slow laptop must look busy, not broken) ---------- */
+#pane { z-index: 1; }
+.page-load {
+  position: absolute; left: 0; right: 0; top: 56px; bottom: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: rgba(246, 242, 232, 0.94); color: var(--ink);
+  font-size: 1.05rem; font-weight: 500; text-align: center; padding: 24px;
+}
+.boot {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 32px; background: var(--ground); text-align: center;
+}
+.boot-title { font-size: 1.2rem; font-weight: 500; color: var(--ink); }
+.boot-sub { font-size: 0.95rem; color: var(--ink-2); }
+.spinner {
+  width: 40px; height: 40px; flex: 0 0 auto;
+  border: 4px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
 /* ---------- panel ---------- */
 #panel {
   position: fixed;
@@ -293,6 +354,23 @@ ul, ol { list-style: none; }
 .stat-label { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
 
 .home-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 32px; }
+/* Back-to-the-start buttons: red so they are easy to spot */
+.btn-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 18px;
+  background: var(--danger); color: #fff;
+  border: none; border-radius: 999px;
+  font-size: 1rem; font-weight: 500; cursor: pointer;
+  transition: background var(--dur-hover) var(--ease);
+}
+.btn-back:hover { background: #B91C1C; }
+.btn-back:active { transform: scale(0.97); transition: transform var(--dur-press) var(--ease); }
+.btn-back svg { width: 18px; height: 18px; }
+.who-back { margin-bottom: 16px; }
+.text-link.back-red { color: var(--danger); }
+.who-error { margin: 10px 0 0; font-size: 0.95rem; font-weight: 500; color: var(--danger); }
+.needs-box { margin: 20px 0 0; padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; }
+.needs-box .mono-label { display: block; margin-bottom: 8px; }
 
 .trade-list { margin-top: 24px; }
 .trade-list li { border-top: 1px solid var(--line); }
@@ -360,9 +438,26 @@ ul, ol { list-style: none; }
 
 .nav-row {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  margin-top: 32px; padding-top: 16px;
+  margin-top: 32px; padding: 16px 0;
   border-top: 1px solid var(--line);
+  /* Keep Next on screen on small laptops, where long steps would push it out of sight. */
+  position: sticky; bottom: 0; z-index: 2; background: var(--ground);
 }
+
+/* ---------- account notebook, learner list ---------- */
+.acct-field { margin: 24px 0 0; }
+.acct-field .mono-label { display: block; margin-bottom: 8px; }
+.acct-row { display: flex; gap: 12px; align-items: center; }
+.acct-field input, .acct-row input, #whoName {
+  flex: 1; min-width: 0; width: 100%; height: 52px; padding: 0 14px; font: inherit; font-size: 1.1rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+}
+.acct-email { font-size: 1.1rem; font-weight: 500; overflow-wrap: anywhere; margin-bottom: 4px; }
+.acct-saved { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 1rem; color: var(--success); }
+.acct-saved svg { width: 18px; height: 18px; }
+.who-row { display: flex; align-items: center; gap: 8px; }
+.who-row .trade { flex: 1; }
+#collapseHintBtn { margin-top: 24px; }
 
 /* ---------- complete ---------- */
 .done-mark { width: 64px; height: 64px; display: grid; place-items: center; background: var(--sunk); border-radius: 50%; }
@@ -410,9 +505,6 @@ ul, ol { list-style: none; }
 
 /* ---------- screenshots over a neutral backdrop (no desktop capture) ---------- */
 body.shot-clean { background: #C8CDD6; }
-#shotBackdrop { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.shot-layer { position: absolute; overflow: hidden; }
-.shot-layer img { display: block; width: 100%; height: auto; }
 
 /* ---------- collapsed ---------- */
 .mini-row { display: flex; align-items: center; gap: 8px; padding: 12px; }
@@ -428,6 +520,7 @@ body.shot-clean { background: #C8CDD6; }
   border-radius: 12px;
   font-size: 1rem;
   z-index: var(--z-toast);
+  pointer-events: none;
   animation: fade var(--dur-page) var(--ease) both;
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

@@ -9,11 +9,35 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p class="boot-title">Đang mở trợ lý… &nbsp;·&nbsp; Starting the coach…</p>
+    <p class="boot-sub">Máy tính chậm có thể mất vài giây &nbsp;·&nbsp; A slow computer can take a few seconds</p>
+  </div>
   <div id="halo" aria-hidden="true"></div>
   <div id="beacon" aria-hidden="true">
     <span class="beacon-ring"></span>
     <span class="beacon-label" id="beaconLabel"></span>
   </div>
+
+  <section id="pane" aria-label="Trình duyệt của trợ lý">
+    <header class="tb-bar">
+      <button class="tb" id="tbBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="tb" id="tbFwd" aria-label="Đi tới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <button class="tb" id="tbReload" aria-label="Tải lại trang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="tb" id="tbHome">Trang chủ</button>
+      <form id="tbSearchForm">
+        <input id="tbQ" type="text" autocomplete="off" spellcheck="false" />
+      </form>
+      <button class="tb outlined" id="tbExt">Mở bằng trình duyệt khác</button>
+      <button class="tb outlined" id="coachBtn">Ẩn trợ lý</button>
+    </header>
+    <webview id="page" class="page"></webview>
+    <div id="pageLoad" class="page-load" role="status" aria-live="polite" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="pageLoadText"></span>
+    </div>
+  </section>
 
   <aside id="panel">
     <header class="ctx">
@@ -33,6 +57,8 @@
           </div>
         </div>
         <button class="menu-item" id="glossaryItem" role="menuitem"></button>
+        <button class="menu-item" id="acctItem" role="menuitem"></button>
+        <button class="menu-item" id="switchItem" role="menuitem"></button>
         <button class="menu-item" id="hideItem" role="menuitem"></button>
         <button class="menu-item danger" id="quitItem" role="menuitem"></button>
       </div>
